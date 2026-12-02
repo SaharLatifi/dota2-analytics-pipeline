@@ -46,7 +46,7 @@ with source_matches as
     from source_matches
     where row_num = 1
 
-) , match_with_surrogate_key as (
+) , match_enriched as (
     select 
         {{ dbt_utils.generate_surrogate_key(['source_match_id']) }} as match_id,
         staging_match_id ,
@@ -54,6 +54,14 @@ with source_matches as
         match_date,
         started_at,
         duration_min,
+        case 
+            when duration_min < 5 then '<5'
+            when duration_min >= 5 and duration_min < 10 then '5-10'
+            when duration_min >= 10 and duration_min < 15 then '10-15'
+            when duration_min >= 15 and duration_min < 20 then '15-20'
+            when duration_min >= 20 then '20+'
+            else null
+        end as duration_bucket,
         radiant_win, 
         case --radiant side id = 1, dire side id = 2
             when radiant_win = true then 1
@@ -86,7 +94,7 @@ with source_matches as
 )
 
 select    *
-from match_with_surrogate_key
+from match_enriched
 -- match_date is a required attribute, not an FK with an Unknown fallback — a null
 -- here is bad source data, so the row is dropped rather than loaded into the mart.
 where match_date is not null 

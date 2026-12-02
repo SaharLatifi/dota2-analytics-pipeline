@@ -46,13 +46,13 @@ models:
                 max_value: 31
       - name: day_of_week
         description: >
-          Day of week, 0 (Sunday) through 6 (Saturday), per Snowflake's
-          default WEEK_START session setting.
+          ISO day of week, 1 (Monday) through 7 (Sunday), via Snowflake's
+          DAYOFWEEKISO — independent of the WEEK_START session setting.
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
-                min_value: 0
-                max_value: 6
+                min_value: 1
+                max_value: 7
       - name: day_of_year
         description: Day of year (1-366) of date_day.
         data_tests:

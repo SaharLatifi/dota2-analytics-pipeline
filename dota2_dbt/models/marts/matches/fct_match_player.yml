@@ -61,7 +61,12 @@ models:
         data_tests:
           - not_null
       - name: hero_id
-        description: FK to dim_hero — resolved via inner join on source_hero_id to dim_hero's current (dbt_valid_to is null) version.
+        description: >
+          FK to dim_hero — resolved via left join on source_hero_id to
+          dim_hero's current (dbt_valid_to is null) version. Rows with a null,
+          0 (no hero picked) or unmapped source_hero_id get '-1' (dim_hero's
+          'Unknown' member) instead of being dropped, as they were with the
+          previous inner join.
         data_tests:
           - not_null
           - relationships:

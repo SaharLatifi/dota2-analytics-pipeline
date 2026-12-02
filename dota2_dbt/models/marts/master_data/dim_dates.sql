@@ -4,7 +4,7 @@ with
     date_spine as (
         {{ dbt_utils.date_spine(
                 datepart="day",
-                start_date="cast('2010-01-01' as date)",
+                start_date="cast('2026-01-01' as date)",
                 end_date="cast('2027-12-31' as date)"
         ) }}
     )
@@ -17,11 +17,11 @@ with
             month(date_day) as month_number ,
             monthname(date_day) as month_name ,
             day(date_day) as day_number  ,
-            dayofweek(date_day) as day_of_week , -- 0 = Sunday ... 6 = Saturday (Snowflake default WEEK_START)
+            dayofweekiso(date_day) as day_of_week , -- ISO: 1 = Monday ... 7 = Sunday
             dayofyear(date_day) as day_of_year ,
             weekofyear(date_day) as week_number ,
             case
-                when dayofweek(date_day) in (0, 6) then true
+                when dayofweekiso(date_day) in (6, 7) then true
                 else false
             end as is_weekend ,
            case

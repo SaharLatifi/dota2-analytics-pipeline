@@ -18,7 +18,8 @@ with match_player as
         rank_bracket_id ,
         rank_star ,
         player_slot,
-        h.hero_id,
+        -- null, 0 (no hero picked) or unmapped source ids fall back to dim_hero's 'Unknown' member
+        coalesce(h.hero_id, '-1') as hero_id,
         is_radiant,
         m.radiant_win,
         m.region_id,
@@ -49,7 +50,7 @@ with match_player as
         mp.dlt_load_id
     from {{ ref('stg_matches__match_players')}}   mp
         inner join  {{ ref('fct_match') }} m on m.staging_match_id = mp.staging_match_id
-        inner join {{ ref('dim_hero') }} h on h.source_hero_id = mp.source_hero_id and h.dbt_valid_to is null
+        left join {{ ref('dim_hero') }} h on h.source_hero_id = mp.source_hero_id and h.dbt_valid_to is null
         
     {% if is_incremental() %}
         where mp.dlt_load_id > (select coalesce(max(dlt_load_id),0) from {{ this }})

@@ -237,11 +237,21 @@ Dota 2 matches and heroes, rather than tracking a single player:
 +------------------------------------------------------------------+
 ```
 
-## Caveats
-- Matches are a random sample of public games, so player metrics demonstrate the technique rather than true values.
-- Anonymous accounts are excluded from player counts but kept in match and hero stats.
-- Hero win rates use a minimum match count to avoid noise from rarely played heroes.
+## 📋 About This Data
+
+**What the data is.** A sample of about 2,900 public matches (10 player rows per match, about 28,900 player rows) collected from the OpenDota API over one month. The window is one month because the project runs on a Snowflake trial account that expires after 30 days. Each new account starts with a fresh one-month load.
+
+**How to read it.** All figures describe this sample, not the full Dota 2 player base. The project is meant to demonstrate the pipeline, the dimensional model, the measures and the data quality checks, not to draw conclusions about the game.
+
+**Collection timing.** The API returns recent matches at the time of each pipeline run, so which matches get captured depends on when ingestion runs. Time-of-day and day-of-week patterns reflect collection times as well as play times.
+
+**Known limitations.**
+- About 355 matches (about 12%) have no hero data. The source sends hero ID 0 for all 10 slots. These map to the Unknown hero member (`-1`) in `dim_hero` and are excluded from hero metrics (pick rate, win rate).
+- Players with private profiles have no `account_id`. They are kept in match and hero stats but excluded from player counts (DAU, MAU, retention).
+- Hero win rates for heroes with fewer than about 100 appearances are noisy (around ±10 percentage points). The hero scatter uses a minimum appearance threshold.
 - Level is the hero's level at the end of one match and resets every game. Lower reach at high levels mostly reflects shorter games, not players getting stuck.
+
+**Where it's shown.** The same note appears on the dashboard's Data Quality & Reliability page as a live text visual, so the counts there update with each reload.
 
 ## 📊 Public Dashboard
 
@@ -267,6 +277,7 @@ with the reasoning behind them.
 | 5 | Tests deliberately overlap across layers — e.g. `source_hero_id` is checked for uniqueness in staging, again in the snapshot (scoped to the currently active version), and again in `dim_hero`. In a production setting this redundancy has a real warehouse-compute cost, and the usual trade-off is to test a given invariant once, at the layer closest to where it could first break, rather than re-paying for it downstream. | This is a learning project, so the layered tests are left in on purpose — the point is to see directly how a dbt snapshot's SCD Type 2 merge can silently break (duplicate business key, missing `dbt_valid_to` close) and to catch it at every layer while learning, not to run the leanest possible test suite. |
 | 6 | **Trade-off: denormalized conformed-dimension keys on child facts, instead of a fact-to-fact relationship.** `fct_match_player` and `fct_match_side_performance` both carry their own copies of `region_id`, `lobby_type_id`, `game_mode_id`, `match_date`, and `patch` — the same columns already on `fct_match` — rather than relating to `fct_match` directly in Power BI and inheriting those filters through it. | Power BI (like any Tabular model) doesn't support two active relationship paths between the same two tables, and a fact-to-fact relationship here would create exactly that ambiguity once both the child fact and `fct_match` need to relate to the same dimension (`dim_region`, `dim_game_mode`, etc.) — the standard fix is a single-direction 1:* relationship from each conformed dimension straight to every fact that needs it, which means the filtering keys have to physically live on each fact. `match_id` itself stays a degenerate dimension (no separate `dim_match` — it has no descriptive text attributes of its own once date, game mode, and lobby type are pulled into their own dimensions) and is kept as the real `fct_match`-to-child-fact join for anything that still needs row-level traceability. The actual trade-off: a handful of denormalized integer/date columns, repeated across thousands of player rows, costs negligible storage under Snowflake's columnar compression — far cheaper than either an ambiguous relationship or a reporting view that recomputes the join on every Power BI refresh. What's deliberately **not** copied onto the child facts: any of `fct_match`'s own numeric measures (`duration_min`, `radiant_kill_count`, `dire_kill_count`, etc.) — summing a parent-level metric that's been copied onto 10 player rows per match would silently inflate it 10x. |
 | 7 | `fct_match_side_performance` decodes the raw 11-bit tower bitmask and 6-bit barracks bitmask into named booleans (`top_tier_1`, `ancient_bottom`, `top_melee`, etc.) using Snowflake's `GETBIT(bitmask, bit_index)`, inside the dbt transformation, rather than leaving `radiant_tower_status_bitmask`/`radiant_barracks_status_bitmask` as raw integers for Power BI to decode. | Bitwise decoding isn't something DAX does cleanly or efficiently at query time, and doing it once per row in SQL (on an incremental table, so it only runs against new/changed rows) is far cheaper than re-evaluating bit logic in every visual on every refresh. It also means the decoded flags carry real names Power BI users can filter/slice on directly, instead of a report author needing to know what each bit position means. |
+| 8 | **WAU and DAU/WAU stickiness instead of MAU.** The dataset covers about one month of matches (under 30 days), so a strict 30-day MAU never has a full window and is always blank; DAU/MAU stickiness has the same problem. MAU is not used on the dashboard. Page 1 shows Active Players (WAU) and Stickiness as average DAU ÷ WAU over the same last 7 days, and the Player Activity chart on page 3 shows DAU and WAU only. The rolling WAU measure returns blank until the data has a full 7-day window — the window start is checked against the first match date in the data, with all report filters removed, so slicers can't shift it. | Showing a partial-window metric as if it were complete would mislead readers; choosing metrics that the data window actually supports keeps every number on the dashboard honest. |
 
 ## 🚧 Status
 
