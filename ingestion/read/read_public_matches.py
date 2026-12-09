@@ -51,6 +51,42 @@ def read_public_matches():
     return df
 
 
+def read_public_matches_watermark():
+    # Highest match_id already loaded into the raw public matches table, or None if
+    # the table is empty. Used only as a paging stop condition, not as a filter.
+    table_name = os.getenv("SNOWFLAKE_PUBLIC_MATCHES_TABLE")
+    if not table_name:
+        raise ValueError("SNOWFLAKE_PUBLIC_MATCHES_TABLE is missing from the .env file")
+
+    # Establish a connection to Snowflake
+    connection = snowflake.connector.connect(
+        user=os.getenv("DESTINATION__SNOWFLAKE__CREDENTIALS__USERNAME"),
+        password=os.getenv("DESTINATION__SNOWFLAKE__CREDENTIALS__PASSWORD"),
+        account=os.getenv("DESTINATION__SNOWFLAKE__CREDENTIALS__HOST"),
+        warehouse=os.getenv("DESTINATION__SNOWFLAKE__CREDENTIALS__WAREHOUSE"),
+        database=os.getenv("DESTINATION__SNOWFLAKE__CREDENTIALS__DATABASE"),
+        schema=os.getenv("SNOWFLAKE_SCHEMA"),
+        role=os.getenv("DESTINATION__SNOWFLAKE__CREDENTIALS__ROLE")
+    )
+
+    query = f"select max(match_id) from {table_name}"
+
+    try:
+        cursor = connection.cursor()
+
+        try:
+            cursor.execute(query)
+            watermark = cursor.fetchone()[0]
+
+        finally:
+            cursor.close()
+
+    finally:
+        connection.close()
+
+    return int(watermark) if watermark is not None else None
+
+
 def main():
     df = read_public_matches()
     print(df.head())
