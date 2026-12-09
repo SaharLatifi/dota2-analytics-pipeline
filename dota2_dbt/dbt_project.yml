@@ -2,6 +2,13 @@ name: dota2_dbt
 
 profile: dota2_dbt
 
+vars:
+  # Data quality: a day counts as incomplete if its match count is below
+  # this fraction of the median daily match count (median over days with matches).
+  # Used by dq_daily_match_volume to flag partial loads (e.g. the last ingestion day).
+  # 0.5 = below 50% of a typical day. Tune it against the ratio column in that model.
+  incomplete_day_threshold: 0.5
+
 seed-paths: ["seeds"]
 model-paths: ["models"]
 macro-paths: ["macros"]
@@ -29,5 +36,7 @@ models:
         +schema: master_data
       matches:
         +schema: matches
+      data_quality:
+        +schema: data_quality
 
 

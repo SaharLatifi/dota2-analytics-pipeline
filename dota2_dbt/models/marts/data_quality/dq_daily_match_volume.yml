@@ -1,0 +1,43 @@
+models:
+  - name: dq_daily_match_volume
+    description: >
+      Data-quality check on daily match volume — one row per calendar day
+      between the first and last match_date in fct_match (days outside that
+      range are excluded, so future days and days before the first load are
+      not flagged). Each day's match count is compared with the median daily
+      match count, taken over days with at least one match, to flag days with
+      no matches and partial loads (e.g. the last ingestion day). The
+      incomplete-day cut-off is the incomplete_day_threshold var in
+      dbt_project.yml.
+    columns:
+      - name: match_date
+        description: The calendar day (from dim_dates.date_day).
+        data_tests:
+          - not_null
+          - unique
+      - name: match_count
+        description: Number of matches in fct_match on match_date; 0 if none.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: median_match_count
+        description: >
+          Median daily match count across days with at least one match. The
+          same value on every row.
+      - name: match_count_ratio
+        description: >
+          match_count / median_match_count. 1.0 is a typical day; compare it
+          with incomplete_day_threshold to tune the threshold.
+      - name: match_quality_flag
+        description: >
+          0 = normal day, 1 = no matches on that day,
+          2 = incomplete day (match_count below median_match_count *
+          incomplete_day_threshold).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2]
+                quote: false

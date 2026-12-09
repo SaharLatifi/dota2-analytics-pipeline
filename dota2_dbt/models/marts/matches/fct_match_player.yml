@@ -119,6 +119,8 @@ models:
           - not_null
       - name: patch
         description: Dota 2 patch identifier, duplicated from fct_match. Dashboard filter only, no lookup dimension.
+      - name: duration_min
+        description: Match duration in minutes, duplicated from fct_match so player-level measures (e.g. per-minute stats, average match length per player/hero) can be computed without a fact-to-fact relationship in Power BI.
       - name: kills
         description: Enemy hero kills. Already range-checked upstream.
       - name: deaths
