@@ -28,7 +28,7 @@ flowchart LR
 ```
 ingestion/
 ├── extract/   # Talks to the OpenDota API only — knows nothing about Snowflake
-│   ├── utils/api_client.py   # shared get_data(base_url, api_key, endpoint)
+│   ├── utils/api_client.py   # shared get_data(base_url, api_key, endpoint, params=None)
 │   └── get_data_*.py         # one thin wrapper per endpoint
 ├── read/      # Reads FROM Snowflake (queries, not loads)
 │   └── read_public_matches.py
@@ -65,12 +65,41 @@ once per resource so each one lands in its own table —
 This is the most complex part of the ingestion layer, so it's worth
 explaining the reasoning.
 
-**The problem:** `/publicMatches` only returns a random sample of ~100
-recent matches per call — there's no way to query "matches since date X."
-To get full detail for any match, each `match_id` needs its own call to
-`/matches/{match_id}`.
+**The problem:** `/publicMatches` only returns ~100 public matches per
+call — the most recent ones, or with `less_than_match_id`, the ones just
+below a given `match_id`. There's no way to query "matches since date X,"
+and millions of matches are played between runs, so the data is a sample
+by design. To get full detail for any match, each `match_id` needs its own
+call to `/matches/{match_id}`.
 
-**The approach:**
+**Pulling the sample (`load_public_matches.py`):**
+1. Call `/publicMatches` with no parameters and take the newest
+   `match_id`.
+2. Start `MATCH_ID_LAG` match IDs below it (250,000, ~3.5–5 hours at the
+   measured ~69,600 IDs/hour). Match IDs are assigned when a game starts,
+   so the newest finished matches are biased toward short games; skipping
+   this window lets long games that started at the same time finish too.
+3. Page backward with `less_than_match_id`, each page starting below the
+   previous page's smallest `match_id`, with a short sleep between calls.
+4. Stop at whichever comes first: `MAX_PAGES` pages (2, ~200 matches —
+   about what the match-detail step processes per run), a page reaching
+   the watermark (the highest `match_id` already in `raw.public_matches`),
+   an empty page, or a failed page call. Pages already fetched are still
+   loaded if a later page fails.
+5. Append every row received to `raw.public_matches`. The watermark is only
+   a stop condition: rows at or below it are not filtered out (duplicates
+   are removed in dbt), and it doesn't mean coverage is complete. If the
+   lagged start is already at or below the watermark (two runs very close
+   together), the run logs it and skips the load.
+6. Chain into the match-detail step below.
+
+`MATCH_ID_LAG`, `MAX_PAGES` and `PAGE_SLEEP_SECONDS` are constants in
+`get_data_public_matches.py`. Each run prints the latest `match_id`, lag,
+start `match_id`, watermark, pages and rows fetched, the `match_id` range
+and the stop reason. `--dry-run` does the API paging and prints those
+without writing to Snowflake.
+
+**Match detail (`load_match.py`):**
 1. Each batch of matches pulled from `/publicMatches` is tracked in a
    control table, `raw.control_match_processing_status` — one row per match
    per batch, recording whether it's been successfully loaded into
