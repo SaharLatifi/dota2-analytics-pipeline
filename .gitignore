@@ -51,6 +51,10 @@ desktop.ini
 # 📊 Office lock files
 ~$*
 
+# 💾 Snowflake backups (kept outside the repo; this is a safety net)
+snowflake_backup_*/
+*.parquet
+
 # 📝 Logs & some notes & temp files
 *.log
 *.tmp
