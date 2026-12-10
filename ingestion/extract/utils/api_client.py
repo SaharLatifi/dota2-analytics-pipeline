@@ -4,7 +4,7 @@ import pandas as pd
 
 
 
-def get_data(base_url, api_key, endpoint    ):
+def get_data(base_url, api_key, endpoint, params=None):
     
     if not base_url:
         raise ValueError(
@@ -13,7 +13,8 @@ def get_data(base_url, api_key, endpoint    ):
 
     url = f"{base_url}/{endpoint}"
 
-    param = {}
+    # Optional query parameters (e.g. less_than_match_id for paging)
+    param = dict(params) if params else {}
     # API key is optional for this endpoint, only append it if present
     if api_key:
         param['api_key'] = api_key
