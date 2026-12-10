@@ -255,8 +255,9 @@ Dota 2 matches and heroes, rather than tracking a single player:
 
 ## 📊 Public Dashboard
 
-_Coming soon — a link to the live dashboard and a screenshot will go here
-once it's built._
+**[View the live dashboard in Power BI](https://app.fabric.microsoft.com/view?r=eyJrIjoiNWM3YTk0OTItZmIwNC00YTY3LTk3NDctZTQzZDUxNWFhYjI4IiwidCI6IjM2Zjk5MzhhLTBiZjQtNGQ4OC1hNTYwLTJiMDdiYThmMGMzNCJ9&pageName=f93a031bd6a88a294261)**
+
+_The dashboard is still in progress: pages and visuals may change. A screenshot will be added once it's finished._
 
 ## 📚 dbt Features Used
 
