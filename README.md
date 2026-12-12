@@ -20,11 +20,9 @@ Key endpoints used:
 | Endpoint | Purpose |
 |---|---|
 | `/heroes` | Hero reference data → `dim_hero` |
-| `/players/{account_id}` | Player profile → `dim_player` |
-| `/players/{account_id}/matches` | Player match history → `fct_match_player` |
-| `/publicMatches` | Match summaries → `fct_match` |
-| `/matches/{match_id}` | Full match/player detail → `fct_match`, `fct_match_player` |
-| `/constants/{resource}` | Lookup data (game_mode, lobby_type, cluster, items) → reference dimensions |
+| `/publicMatches` | Picks which match IDs to load (paged backward with `less_than_match_id`) → `raw.public_matches` |
+| `/matches/{match_id}` | Full match and player detail → `fct_match`, `fct_match_player`, `fct_match_side_performance`, `dim_player` |
+| `/constants/{resource}` | Lookup data (game_mode, lobby_type, region, items) → `dim_game_mode`, `dim_lobby_type`, `dim_region`, `dim_item` |
 
 ## 🏗️ Architecture
 
@@ -35,7 +33,31 @@ Key endpoints used:
 | Transformation | dbt Fusion | Builds staging (cleaned) and mart (dimensional) layers |
 | Orchestration | Airflow | Runs ingestion → dbt build, in sequence |
 
-_Diagram coming soon._
+```mermaid
+flowchart LR
+    API["OpenDota API<br/>matches · match details<br/>heroes · constants"]
+
+    subgraph ING["Ingestion · Python + dlt"]
+        DLT["dlt pipelines<br/>append-only loads"]
+    end
+
+    subgraph SF["Snowflake"]
+        RAW[("RAW<br/>landing zone")]
+        STG[("STAGING<br/>clean & typed")]
+        MART[("MARTS<br/>facts & dimensions")]
+    end
+
+    PBI["Power BI<br/>dashboard"]
+    AF["Airflow<br/>orchestration (planned)"]
+
+    API --> DLT --> RAW
+    RAW -- "dbt Fusion" --> STG
+    STG -- "dbt Fusion" --> MART
+    MART --> PBI
+
+    AF -.-> DLT
+    AF -.-> SF
+```
 
 ## 🗂️ Data Model
 
@@ -61,6 +83,7 @@ SCD Type 2 (see Design Decisions below for why).
 - `fct_match` — one row per match
 - `fct_match_player` — one row per player per match; also carries its own copies of `region_id`, `lobby_type_id`, `game_mode_id`, `match_date`, `patch`, and `side_id`/`is_winner` so it can relate to those conformed dimensions directly (see Design Decision #6)
 - `fct_match_side_performance` — one row per side per match (tower/barracks status decoded from the raw bitmasks, kill count); same denormalized dimension keys as `fct_match_player`
+- `fct_player_activity_streak` — one row per run of consecutive days a player played at least one match, built from `fct_match_player` with a gaps-and-islands pattern; private-profile players are excluded, and it's a full rebuild each run (not incremental) because a streak can span several load batches
 - `fct_match_gold_advantage` — planned, not yet built; `stg_matches__match_gold_advantage` exists in staging (Radiant's gold lead by minute, per match) but no mart fact consumes it yet
 
 ### Fact Table Grains
@@ -76,6 +99,7 @@ share that value.
 | `fct_match` | 1 match | `match_id` ← `source_match_id` (post-dedup) | Match-level outcome and timing: duration, start time, first blood, `radiant_win`/`winner_side_id` |
 | `fct_match_side_performance` | 1 side per match (2 rows/match) | `match_performance_team_id` ← `match_id` + `'1'`/`'2'` | Side-level objectives: decoded tower/barracks status, kill count, win/loss |
 | `fct_match_player` | 1 player per match (10 rows/match) | `match_player_id` ← `match_id` + `player_slot` | Individual performance: kills, deaths, assists, GPM, XPM, damage, net worth |
+| `fct_player_activity_streak` | 1 streak of consecutive play days per player | `player_activity_streak_id` ← `player_id` + `streak_start_date` | Player engagement: streak start/end, length in days, whether the streak is still current (`is_current`, as of the latest match date in the data) |
 
 `match_player_id` is hashed from `player_slot`, not `account_id` —
 `account_id` is null for every private-profile player, so a match with
@@ -149,166 +173,165 @@ on the issues still open.
 
 ## 📈 Business Questions & Key Metrics
 
-The dimensional model is designed to answer population-level questions about
-Dota 2 matches and heroes, rather than tracking a single player:
+The model answers population-level questions about Dota 2 matches, players and heroes. Player metrics count identifiable accounts only (private profiles excluded). Zero-duration matches are kept but excluded from duration and per-minute metrics.
 
-## Business questions
+| Business question | Key metrics | Page |
+|---|---|---|
+| How many players are active, and how often do they return? | DAU / WAU, stickiness (latest-day DAU ÷ WAU), new vs returning players | Overview, Player Analytics |
+| Do players come back after they are first seen? | Week 1 retention, daily retention cohorts (share of a first-seen cohort active N days later) | Overview, Player Analytics |
+| How much do players play? | Matches per player, players by matches played, play streaks (2+ consecutive days) | Overview, Player Analytics |
+| When are matches played? | Match volume by day of week and start hour (UTC) | Match Outcomes |
+| Which heroes are popular, and which win? | Pick rate (hero appearances ÷ matches), win rate (wins ÷ appearances, heroes with 50+ games) | Overview, Match Outcomes |
+| Does the Radiant side have an advantage? | Radiant win rate, overall and by match duration | Overview, Match Outcomes |
+| How long are matches? | Average duration, duration distribution | Overview, Match Outcomes |
+| How does player performance trend over time? | Average KDA, GPM and XPM per player-match | Overview, Player Analytics |
 
-### Players and engagement
-1. How many new and active players are there each week?
-2. How many players come back in the weeks after they're first seen?
-3. How are players distributed across rank brackets?
-4. How does match volume vary by day of week and hour (UTC)?
 
-### Heroes and balance
-5. Which heroes have the highest win rates, and does that vary by rank bracket?
-6. Do win rates differ by hero role, primary attribute or attack type?
-7. Does the Radiant side have a structural win-rate advantage?
-8. Does the team with the higher average rank win more often?
-9. What is the average match duration by game mode and rank bracket?
-10. How do KDA, GPM and XPM differ by rank bracket and between winners and losers?
-11. How do KDA, GPM and XPM trend by week and patch?
-12. How far do heroes level up in a match, and how does that depend on match length and winning?
+## 📊 Dashboard
 
-## Metrics
+**[View the live report](https://app.fabric.microsoft.com/view?r=eyJrIjoiNWM3YTk0OTItZmIwNC00YTY3LTk3NDctZTQzZDUxNWFhYjI4IiwidCI6IjM2Zjk5MzhhLTBiZjQtNGQ4OC1hNTYwLTJiMDdiYThmMGMzNCJ9&pageName=f93a031bd6a88a294261)** · built in Power BI on the dbt marts (Import mode)
 
-| Metric | Definition | Questions |
-| --- | --- | --- |
-| New players | Known accounts whose first-seen match falls in the period (first-seen date stands in for install date) | 1 |
-| Active players | Distinct known accounts with at least one match in the week | 1 |
-| Matches per player | Matches ÷ active players | 1 |
-| Weekly cohort retention | Share of a first-seen cohort with a match N weeks later | 2 |
-| Rank distribution | Active players by rank bracket | 3 |
-| Match volume | Matches by day of week and start hour | 4 |
-| Hero win rate | Wins ÷ matches played with the hero | 5, 6 |
-| Hero pick rate | Matches with the hero ÷ total matches | 5 |
-| Radiant win rate | Radiant wins ÷ total matches | 7 |
-| Rank edge win rate | Share of matches won by the team with the higher average rank | 8 |
-| Average match duration | Mean minutes per match | 9 |
-| GPM, XPM, KDA | Averages per player; KDA = (kills + assists) ÷ max(deaths, 1), from summed values | 10, 11 |
-| Level milestone reach | Share of player-matches reaching at least level 6, 10, 15, 20 and 25, by duration bucket (under 30, 30–45, over 45 min) and win/loss | 12 |
+| Page | What it shows |
+|---|---|
+| **Overview** | Headline KPIs (matches, WAU, stickiness, Week 1 retention, Radiant win rate, most picked hero) and a switchable trend chart |
+| **Match Outcomes & Gameplay** | When matches are played, how long they last, Radiant win rate by duration, hero pick rate vs win rate |
+| **Player Analytics & Engagement** | Activity trends, new vs returning players, play streaks, players by matches played, daily retention cohorts |
+| **Data Quality & Reliability** *(in progress)* | Data freshness, daily volume, incomplete days, zero-duration matches and dbt test results |
 
-## Dashboard wireframe
+![Overview](docs/images/overview.png)
+![Match Outcomes](docs/images/match_outcomes.png)
+![Player Analytics](docs/images/player_analytics.png)
 
-### Page 1 · Players: who plays, and do they come back?
 
-```text
-+------------------------------------------------------------------+
-| Filters: date range | region | rank bracket                      |
-+----------------+----------------+----------------+----------------+
-| Matches        | Active players | New players    | Matches per    |
-|                |                |                | player         |
-+----------------+----------------+-+--------------+----------------+
-| Weekly active players             | New players by week           |
-| (line chart)                      | (bar chart)                   |
-+-----------------------------------+-------------------------------+
-| Weekly cohort retention                                           |
-| (heatmap: first-seen week x weeks since first seen, % active)     |
-+---------------------------------+---------------------------------+
-| Players by rank bracket         | Matches by day of week and hour |
-| (bar chart)                     | (heatmap, UTC)                  |
-+---------------------------------+---------------------------------+
-```
-
-### Page 2 · Heroes and balance: what wins, and where?
-
-```text
-+------------------------------------------------------------------+
-| Filters: patch | rank bracket | region | game mode                |
-+----------------+----------------+----------------+----------------+
-| Matches        | Radiant win    | Avg match      | Rank edge      |
-|                | rate           | duration       | win rate       |
-+----------------+----------------+-+--------------+----------------+
-| Hero win rate vs pick rate        | Top 10 heroes by win rate     |
-| (scatter, one dot per hero)       | (table, min match threshold)  |
-+---------------------------------+-+-------------------------------+
-| Win rate by attribute & attack  | Win rate by hero role           |
-| (grouped bars)                  | (bar chart)                     |
-+---------------------------------+---------------------------------+
-| Duration by game mode and rank  | GPM, XPM and KDA by rank        |
-| (heatmap, avg minutes)          | (grouped bars, winners/losers)  |
-+---------------------------------+---------------------------------+
-| Level milestone funnel                                            |
-| (% reaching level 6, 10, 15, 20, 25; split by duration bucket    |
-|  and winners vs losers)                                           |
-+------------------------------------------------------------------+
-| Patch trend                                                       |
-| (lines by week: KDA, GPM, XPM, patch dates marked)                |
-+------------------------------------------------------------------+
-```
 
 ## 📋 About This Data
 
-**What the data is.** A sample of about 2,900 public matches (10 player rows per match, about 28,900 player rows) collected from the OpenDota API over one month. The window is one month because the project runs on a Snowflake trial account that expires after 30 days. Each new account starts with a fresh one-month load.
+**What the data is.** A sample of about 3,800 public matches (10 player rows per match) collected from the OpenDota API between Nov 20 and Dec 9, 2026. The window is short because the project runs on a Snowflake trial account.
 
-**How to read it.** All figures describe this sample, not the full Dota 2 player base. The project is meant to demonstrate the pipeline, the dimensional model, the measures and the data quality checks, not to draw conclusions about the game.
+**How to read it.** All figures describe this sample, not the full Dota 2 player base. The project demonstrates the pipeline, the dimensional model, the measures and the data quality checks, not conclusions about the game.
 
-**Collection timing.** The API returns recent matches at the time of each pipeline run, so which matches get captured depends on when ingestion runs. Time-of-day and day-of-week patterns reflect collection times as well as play times.
+**Collection timing.** The API returns recent matches at the time of each run, so which matches are captured depends on when ingestion runs. Time-of-day and day-of-week patterns reflect collection times as well as play times.
 
 **Known limitations.**
-- About 355 matches (about 12%) have no hero data. The source sends hero ID 0 for all 10 slots. These map to the Unknown hero member (`-1`) in `dim_hero` and are excluded from hero metrics (pick rate, win rate).
-- Players with private profiles have no `account_id`. They are kept in match and hero stats but excluded from player counts (DAU, MAU, retention).
-- Hero win rates for heroes with fewer than about 100 appearances are noisy (around ±10 percentage points). The hero scatter uses a minimum appearance threshold.
-- Level is the hero's level at the end of one match and resets every game. Lower reach at high levels mostly reflects shorter games, not players getting stuck.
-- Data gap: the pipeline did not run for several days in early December 2026 (Dec 3–8), so daily trends drop to near zero on those days and metrics that use the last 7 days (such as stickiness) are skewed when the selected range includes them.
-- Match duration bias: loads before Dec 9, 2026 sampled the newest match IDs, which over-represented short matches, so the overall average match duration (~15 min) is lower than typical Dota 2 games; ingestion was changed on Dec 9 to page backward from a lagged match ID, and new loads average ~36 min.
+- About 12% of matches have no hero data (the source sends hero ID 0 for all 10 slots). They map to the Unknown hero (`-1`) in `dim_hero` and are excluded from hero metrics.
+- Players with private profiles have no `account_id`. They are kept in match and hero stats but excluded from player metrics (DAU, WAU, retention, streaks).
+- Matches with zero duration are kept and flagged (`is_zero_duration`), and excluded from duration and per-minute metrics (GPM, XPM, KDA).
+- Hero win rates are noisy for heroes with few appearances, so hero win-rate visuals only include heroes with 50+ appearances.
+- Data gap: the pipeline did not run Dec 3–8, 2026, so daily trends drop to near zero on those days, and last-7-day metrics (such as stickiness) are skewed when the selected range includes them.
+- Match duration bias: loads before Dec 9, 2026 sampled the newest match IDs, which over-represented short matches, so the overall average duration (~16 min) is lower than typical Dota 2 games. Ingestion now pages backward from a lagged match ID, and new loads average ~36 min.
 
-**Where it's shown.** The same note appears on the dashboard's Data Quality & Reliability page as a live text visual, so the counts there update with each reload.
-
-## 📊 Public Dashboard
-
-**[View the live dashboard in Power BI](https://app.fabric.microsoft.com/view?r=eyJrIjoiNWM3YTk0OTItZmIwNC00YTY3LTk3NDctZTQzZDUxNWFhYjI4IiwidCI6IjM2Zjk5MzhhLTBiZjQtNGQ4OC1hNTYwLTJiMDdiYThmMGMzNCJ9&pageName=f93a031bd6a88a294261)**
-
-_The dashboard is still in progress: pages and visuals may change. A screenshot will be added once it's finished._
 
 ## 📚 dbt Features Used
 
-Staging, sources & refs, ephemeral models, incremental models, snapshots,
-tests, unit tests, macros, documentation.
+| Feature | Where |
+|---|---|
+| Sources & refs | `models/staging/master-data/_source.yml`, `models/staging/matches/_source.yml` (raw tables in `DOTA2_RAW.raw`) |
+| Seeds | `seeds/seed_rank_tier.csv`, `seeds/seed_side.csv` → `stg_master_data__rank_bracket`, `stg_master_data__side` |
+| Materializations by layer | `dbt_project.yml`: staging as views, marts as tables, each mart folder in its own schema (`master_data`, `matches`, `data_quality`) |
+| Ephemeral models | `stg_master_data__heroes`, `stg_master_data__heroes_roles`, `stg_master_data__items` (they only feed the snapshots) |
+| Snapshots (SCD Type 2, `check` strategy) | `snapshots/scd_master_data_heroes.yml`, `scd_master_data_heroes__roles.yml`, `scd_master_data_items.yml` → `dim_hero`, `bridge_hero_role`, `dim_item` |
+| Incremental models (`merge`, `on_schema_change='sync_all_columns'`, filtered on `dlt_load_id` with `is_incremental()`) | `fct_match`, `fct_match_player`, `fct_match_side_performance` |
+| Custom macro override | `macros/generate_schema_name.sql`: uses the custom schema name as is, without the target schema prefix |
+| Project variables | `incomplete_day_threshold` in `dbt_project.yml`, read with `var()` in `dq_daily_match_volume` |
+| Packages | `dbt_utils`: `generate_surrogate_key` for every surrogate key, `date_spine` for `dim_dates`, plus its generic tests |
+| Generic tests | Each model's own `.yml`: `not_null`, `unique`, `relationships`, `accepted_values`, and from `dbt_utils`: `accepted_range`, `expression_is_true`, `unique_combination_of_columns`, `not_null_proportion`; some scoped with `where` (e.g. to skip Unknown rows or non-current snapshot versions) |
+| Singular tests | `tests/singular/assert_ten_players_per_match.sql` |
+| Documentation | Model and column descriptions in each model's `.yml` |
+| dbt Fusion static analysis | `+static_analysis: strict` in `dbt_project.yml` |
 
 ## 🧭 Design Decisions
 
-Key modeling and architecture decisions made throughout the project, along
-with the reasoning behind them.
+The main decisions made while building the project, and why.
 
-| # | Decision | Rationale |
+| # | Decision | Why |
 |---|---|---|
-| 1 | `dim_player` includes a placeholder "unknown member" row for players with private/missing profiles — `player_key = '-1'`, `account_id` null, `is_anonymous = true`. Added via `UNION ALL` directly in `dim_player.sql`, the same pattern used for the 'Unknown' row on every other dimension in this project (not a seed file, and not resolved in staging — the bronze layer stays raw). | OpenDota omits `account_id` for players with private profiles. Using a default/unknown dimension member (a standard Kimball pattern) keeps every fact row joinable without dropping data or leaving null foreign keys. Matching the `UNION ALL` pattern used everywhere else keeps the project's dimensions consistent with each other. |
-| 2 | Heroes can have more than one role (e.g. Anti-Mage is Carry, Escape, and Nuker at once), which doesn't fit in a single flat dimension row. Resolved with a `dim_role` dimension plus a `bridge_hero_role` bridge table — one row per hero/role pair. | This is the standard Kimball pattern for a many-to-many relationship between a fact and a dimension, and avoids forcing a hero into just one role. |
-| 3 | `dim_hero` and `dim_item` keep a history of changes (SCD Type 2) instead of overwriting old values the way every other dimension here does. | Heroes get reworked and items get rebalanced almost every Dota 2 patch — a hero's role or an item's cost today isn't necessarily what it was when an older match was played. Keeping history means a match's stats always reflect the hero or item as it actually was back then, not as it is now. |
-| 4 | `dim_hero`'s history is built with a dbt snapshot sitting on top of a staging model materialized as `ephemeral`, using the snapshot's `check` strategy rather than `timestamp`. (`dim_item` follows the same pattern.) | Ephemeral means the staging step never needs its own table in Snowflake — its only job is feeding the snapshot. `check` was the right call because reference data here gets reloaded by replacing it wholesale each run, which stamps every row with a new load timestamp whether or not anything actually changed — a `timestamp` strategy would have recorded a "change" on every single run, for every hero. `check` instead compares the real tracked columns and only records a new version when something genuinely did. |
-| 5 | Tests deliberately overlap across layers — e.g. `source_hero_id` is checked for uniqueness in staging, again in the snapshot (scoped to the currently active version), and again in `dim_hero`. In a production setting this redundancy has a real warehouse-compute cost, and the usual trade-off is to test a given invariant once, at the layer closest to where it could first break, rather than re-paying for it downstream. | This is a learning project, so the layered tests are left in on purpose — the point is to see directly how a dbt snapshot's SCD Type 2 merge can silently break (duplicate business key, missing `dbt_valid_to` close) and to catch it at every layer while learning, not to run the leanest possible test suite. |
-| 6 | **Trade-off: denormalized conformed-dimension keys on child facts, instead of a fact-to-fact relationship.** `fct_match_player` and `fct_match_side_performance` both carry their own copies of `region_id`, `lobby_type_id`, `game_mode_id`, `match_date`, and `patch` — the same columns already on `fct_match` — rather than relating to `fct_match` directly in Power BI and inheriting those filters through it. | Power BI (like any Tabular model) doesn't support two active relationship paths between the same two tables, and a fact-to-fact relationship here would create exactly that ambiguity once both the child fact and `fct_match` need to relate to the same dimension (`dim_region`, `dim_game_mode`, etc.) — the standard fix is a single-direction 1:* relationship from each conformed dimension straight to every fact that needs it, which means the filtering keys have to physically live on each fact. `match_id` itself stays a degenerate dimension (no separate `dim_match` — it has no descriptive text attributes of its own once date, game mode, and lobby type are pulled into their own dimensions) and is kept as the real `fct_match`-to-child-fact join for anything that still needs row-level traceability. The actual trade-off: a handful of denormalized integer/date columns, repeated across thousands of player rows, costs negligible storage under Snowflake's columnar compression — far cheaper than either an ambiguous relationship or a reporting view that recomputes the join on every Power BI refresh. What's deliberately **not** copied onto the child facts: any of `fct_match`'s own numeric measures (`duration_min`, `radiant_kill_count`, `dire_kill_count`, etc.) — summing a parent-level metric that's been copied onto 10 player rows per match would silently inflate it 10x. |
-| 7 | `fct_match_side_performance` decodes the raw 11-bit tower bitmask and 6-bit barracks bitmask into named booleans (`top_tier_1`, `ancient_bottom`, `top_melee`, etc.) using Snowflake's `GETBIT(bitmask, bit_index)`, inside the dbt transformation, rather than leaving `radiant_tower_status_bitmask`/`radiant_barracks_status_bitmask` as raw integers for Power BI to decode. | Bitwise decoding isn't something DAX does cleanly or efficiently at query time, and doing it once per row in SQL (on an incremental table, so it only runs against new/changed rows) is far cheaper than re-evaluating bit logic in every visual on every refresh. It also means the decoded flags carry real names Power BI users can filter/slice on directly, instead of a report author needing to know what each bit position means. |
-| 8 | **WAU and DAU/WAU stickiness instead of MAU.** The dataset covers about one month of matches (under 30 days), so a strict 30-day MAU never has a full window and is always blank; DAU/MAU stickiness has the same problem. MAU is not used on the dashboard. Page 1 shows Active Players (WAU) and Stickiness as average DAU ÷ WAU over the same last 7 days, and the Player Activity chart on page 3 shows DAU and WAU only. The rolling WAU measure returns blank until the data has a full 7-day window — the window start is checked against the first match date in the data, with all report filters removed, so slicers can't shift it. | Showing a partial-window metric as if it were complete would mislead readers; choosing metrics that the data window actually supports keeps every number on the dashboard honest. |
+| 1 | **The raw layer keeps data exactly as received.** No filtering, cleaning or deduplication during ingestion. All of that happens in dbt. | Raw data is the record of what the source sent. Anything dropped at ingestion is lost for good, while logic in dbt can be changed and re-run. |
+| 2 | **Public matches are sampled, not fully collected.** Each run starts from a match ID a little behind the newest one and pages backward. It stops at a page limit or at the last match already loaded. | Starting from the newest IDs picked up too many short matches, because longer games were still being played. Starting a little behind fixes that. The page limit matches how many match details the loader can fetch per run, so the queue doesn't grow. |
+| 3 | **`dim_player` has an "unknown" row** (`player_key = '-1'`, `account_id` null, `is_anonymous = true`) for players with private profiles. It is added with `UNION ALL` in `dim_player.sql`, like the unknown rows in every other dimension. | OpenDota leaves out `account_id` for private profiles. An unknown row keeps every fact row joined to a player without dropping data. Using the same pattern everywhere keeps the dimensions consistent. |
+| 4 | **Heroes can have several roles,** so roles live in `dim_role` with a `bridge_hero_role` table (one row per hero and role). | A hero like Anti-Mage is a Carry, Escape and Nuker at once. A bridge table is the standard way to model that without forcing one role per hero. |
+| 5 | **`dim_hero` keeps history (SCD Type 2).** Other dimensions overwrite old values. | Heroes change almost every patch. Keeping history means each match shows the hero as it was when the match was played. |
+| 6 | **Hero history is built with a dbt snapshot** on top of an ephemeral staging model, using the `check` strategy instead of `timestamp`. | The staging step only feeds the snapshot, so it doesn't need its own table. Hero data is fully reloaded each run, which gives every row a new timestamp even when nothing changed. `check` compares the actual columns and only saves a new version when something really changed. |
+| 7 | **Some tests repeat across layers.** For example, hero ID uniqueness is tested in staging, in the snapshot and in `dim_hero`. | In production you would usually test each rule once, where it can first break, to save compute. This is a learning project, so the extra tests stay on purpose, to see how a snapshot can break and catch it at each layer. |
+| 8 | **Child facts carry their own dimension keys** (`region_id`, `lobby_type_id`, `game_mode_id`, `match_date`) instead of linking to `fct_match`. `match_id` stays on the facts as a plain column, with no `dim_match`. | Power BI can't have two active paths between the same tables, so each fact connects directly to the dimensions it needs. The repeated columns cost very little storage. Match-level numbers like duration and kills are not copied to player rows, because adding them up across 10 players would count them 10 times. |
+| 9 | **Tower and barracks status is decoded in dbt.** The raw bitmask numbers are turned into named true/false columns (like `top_tier_1`) with Snowflake's `GETBIT`. | DAX can't decode bits easily or quickly. Doing it once in SQL on an incremental table is cheaper, and report users get clear column names instead of numbers they would need to decode. |
+| 10 | **Zero-duration matches are kept and flagged** (`is_zero_duration`), not deleted. | They still count as matches, but they break per-minute numbers. So they are left out only of duration, GPM, XPM and KDA, and tracked as a data quality issue. |
+| 11 | **The dashboard uses WAU instead of MAU,** and stickiness is the latest day's DAU divided by WAU over the last 7 days. WAU stays blank until the data has a full 7 days. | The data covers about three weeks, so a 30-day MAU would never have a full window. Using metrics the data can actually support keeps the numbers honest. |
+
 
 ## 🚧 Status
 
-Phase 1: ingestion, modeling, and orchestration — in progress.
-Phase 2 (planned): CI/CD and dbt-in-production practices.
+- **Done:** ingestion (Python + dlt), dimensional model in dbt, Power BI dashboard
+- **In progress:** pipeline reliability (safe re-runs, failure handling), data quality checks and page, dbt docs
+- **Planned:** CI with GitHub Actions, dbt unit tests, Airflow orchestration
 
-## 💾 Backup & restore
 
-The project runs on a Snowflake trial account. When the trial ends, the raw data (about a month of loads) is gone and can't be pulled from the API again, so it is backed up to local Parquet files before the trial ends.
 
-**What is backed up.** Every table in the raw schema, found automatically: the dlt tables and their child tables, the dlt system tables (`_dlt_loads`, `_dlt_version`, `_dlt_pipeline_state`) and `control_match_processing_status`. The dbt snapshot tables in `DOTA2_STAGING.SNAPSHOTS` are backed up too, because their SCD2 history can't be rebuilt from raw.
+## 💾 Backup & Restore
 
-**Where.** `/mnt/c/dota2_backups/snowflake_backup_YYYYMMDD_HHMM/`, outside the repo, with one folder per schema and one Parquet file per table. Set `BACKUP_ROOT` in `dota2_dbt/.env` or pass `--backup-root` to change it. The backup folder also gets a `manifest.json` with, for each table, the row counts, column types, file size and checksum. The repo's `.gitignore` also excludes `*.parquet` files.
-
-**Run a backup.** This only reads from Snowflake, and prints PASS/FAIL for each table at the end. Don't run the pipeline at the same time.
-
-```bash
-python ingestion/backup/backup_snowflake_tables.py
-```
-
-**Restore a table.** Each step that changes Snowflake is a separate run. The script only writes to schemas whose names end in `_RESTORE_TEST`. It builds the table from the column types in the manifest, uploads the file with `PUT`, loads it with `COPY INTO`, and then compares the row count and each column's NULL count with the backup.
-
-```bash
-python ingestion/backup/restore_snowflake_table.py --create-schema
-python ingestion/backup/restore_snowflake_table.py --restore --backup-dir /mnt/c/dota2_backups/snowflake_backup_YYYYMMDD_HHMM --table MATCHES
-python ingestion/backup/restore_snowflake_table.py --drop-schema
-```
+The project runs on a Snowflake trial account, and raw data can't be pulled from the API again once it's gone. Raw tables and dbt snapshots are backed up to Parquet files with a manifest (row counts, column types, checksums), and a restore script loads them back and checks each table against the backup. See [docs/backup_restore.md](docs/backup_restore.md).
 
 ## ⚙️ Setup
 
-_Coming soon._
+### Prerequisites
+- Python 3.10+
+- A Snowflake account (a free trial works)
+- [dbt Fusion](https://docs.getdbt.com/docs/fusion/install-fusion)
+- Power BI Desktop (optional, to open the report)
+
+### 1. Clone and install
+```bash
+git clone https://github.com/SaharLatifi/dota2-analytics-pipeline.git
+cd dota2-analytics-pipeline
+python -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 2. Configure the environment
+Copy the example environment file and fill in your Snowflake account (`HOST`), username and password. The other values are the defaults this project uses:
+```bash
+cp dota2_dbt/.env.example dota2_dbt/.env
+```
+
+### 3. Create the Snowflake objects
+In a Snowflake worksheet, run these two scripts in order. They create the `DOTA2_RAW`, `DOTA2_STAGING` and `DOTA2_MART` databases and their schemas, and the `raw.control_match_processing_status` control table:
+- `sql/setup/01-create-database-and-schema.sql`
+- `sql/setup/02-create-raw-tables.sql`
+
+### 4. Configure the dbt profile
+Add a `dota2_dbt` profile to `~/.dbt/profiles.yml`:
+```yaml
+dota2_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('DESTINATION__SNOWFLAKE__CREDENTIALS__HOST') }}"
+      user: "{{ env_var('DESTINATION__SNOWFLAKE__CREDENTIALS__USERNAME') }}"
+      password: "{{ env_var('DESTINATION__SNOWFLAKE__CREDENTIALS__PASSWORD') }}"
+      role: ACCOUNTADMIN
+      warehouse: COMPUTE_WH
+      database: DOTA2_STAGING
+      schema: STAGING
+      threads: 16
+```
+
+### 5. Load the raw data
+Load the reference data first, then the matches. `load_public_matches.py` also loads the match details at the end, so there's no separate matches step:
+```bash
+python ingestion/load/load_heroes.py
+python ingestion/load/load_constants.py
+python ingestion/load/load_public_matches.py
+```
+
+### 6. Build the dbt models
+The profile reads the Snowflake credentials from environment variables, so load `.env` into the shell first:
+```bash
+cd dota2_dbt
+set -a; source .env; set +a
+dbt deps
+dbt build
+```
+
+### 7. Open the dashboard
+Open the `.pbix` file in Power BI Desktop and refresh it, or use the [live report](https://app.fabric.microsoft.com/view?r=eyJrIjoiNWM3YTk0OTItZmIwNC00YTY3LTk3NDctZTQzZDUxNWFhYjI4IiwidCI6IjM2Zjk5MzhhLTBiZjQtNGQ4OC1hNTYwLTJiMDdiYThmMGMzNCJ9&pageName=f93a031bd6a88a294261).
