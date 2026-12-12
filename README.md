@@ -250,6 +250,8 @@ Dota 2 matches and heroes, rather than tracking a single player:
 - Players with private profiles have no `account_id`. They are kept in match and hero stats but excluded from player counts (DAU, MAU, retention).
 - Hero win rates for heroes with fewer than about 100 appearances are noisy (around ±10 percentage points). The hero scatter uses a minimum appearance threshold.
 - Level is the hero's level at the end of one match and resets every game. Lower reach at high levels mostly reflects shorter games, not players getting stuck.
+- Data gap: the pipeline did not run for several days in early December 2026 (Dec 3–8), so daily trends drop to near zero on those days and metrics that use the last 7 days (such as stickiness) are skewed when the selected range includes them.
+- Match duration bias: loads before Dec 9, 2026 sampled the newest match IDs, which over-represented short matches, so the overall average match duration (~15 min) is lower than typical Dota 2 games; ingestion was changed on Dec 9 to page backward from a lagged match ID, and new loads average ~36 min.
 
 **Where it's shown.** The same note appears on the dashboard's Data Quality & Reliability page as a live text visual, so the counts there update with each reload.
 
