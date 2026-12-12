@@ -62,6 +62,10 @@ with source_matches as
             when duration_min >= 20 then '20+'
             else null
         end as duration_bucket,
+        case 
+            when duration_min = 0 then true
+            else false
+        end as is_zero_duration,
         radiant_win, 
         case --radiant side id = 1, dire side id = 2
             when radiant_win = true then 1
