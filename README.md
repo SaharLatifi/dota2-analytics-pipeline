@@ -1,14 +1,12 @@
 # 🎮 Dota 2 Analytics Pipeline
 
-An end-to-end analytics pipeline built on Dota 2 match data — ingesting from
-a public API, modeling into a dimensional schema, and orchestrating the full
-workflow.
+An end-to-end analytics project on Dota 2 match data. Matches, players and heroes are pulled from the OpenDota API with Python and dlt, loaded into Snowflake, modeled into a dimensional schema with dbt, and shown in a Power BI dashboard.
 
-## 🎯 Overview
+The model answers questions about the player population, matches and hero balance, such as engagement, retention, win rates and match patterns, rather than following individual players.
 
-Match and hero data is pulled from the OpenDota API, landed in Snowflake,
-and transformed with dbt into a dimensional model built for match- and
-hero-level analysis — not tracking individual players.
+**Stack:** Python · dlt · Snowflake · dbt Fusion · Power BI · Airflow (planned)
+
+**[View the live dashboard](https://app.fabric.microsoft.com/view?r=eyJrIjoiNWM3YTk0OTItZmIwNC00YTY3LTk3NDctZTQzZDUxNWFhYjI4IiwidCI6IjM2Zjk5MzhhLTBiZjQtNGQ4OC1hNTYwLTJiMDdiYThmMGMzNCJ9&pageName=f93a031bd6a88a294261)**
 
 ## 📡 Data Source
 
