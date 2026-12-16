@@ -27,22 +27,23 @@ Key endpoints used:
 | Layer | Tool | Role |
 |---|---|---|
 | Ingestion | Python + [dlt](https://dlthub.com/) | Pulls data from the OpenDota API into Snowflake |
-| Storage / Bronze | ❄️ Snowflake | Raw landing zone |
-| Transformation | dbt Fusion | Builds staging (cleaned) and mart (dimensional) layers |
-| Orchestration | Airflow | Runs ingestion → dbt build, in sequence |
+| Raw · Bronze | ❄️ Snowflake | Landing zone: data exactly as the API sent it |
+| Staging · Silver | dbt Fusion on ❄️ Snowflake | Cleaned and typed, plus snapshots for hero and item history |
+| Marts · Gold | dbt Fusion on ❄️ Snowflake | Facts and dimensions for the dashboard |
+| Orchestration | Airflow (planned) | Will run ingestion → dbt build in sequence. For now, both are run by hand |
 
 ```mermaid
 flowchart LR
     API["OpenDota API<br/>matches · match details<br/>heroes · constants"]
 
     subgraph ING["Ingestion · Python + dlt"]
-        DLT["dlt pipelines<br/>append-only loads"]
+        DLT["dlt pipelines<br/>matches: append<br/>heroes & constants: replace"]
     end
 
     subgraph SF["Snowflake"]
-        RAW[("RAW<br/>landing zone")]
-        STG[("STAGING<br/>clean & typed")]
-        MART[("MARTS<br/>facts & dimensions")]
+        RAW[("🥉 RAW · Bronze<br/>landing zone")]
+        STG[("🥈 STAGING · Silver<br/>clean & typed")]
+        MART[("🥇 MARTS · Gold<br/>facts & dimensions")]
     end
 
     PBI["Power BI<br/>dashboard"]
@@ -79,7 +80,7 @@ SCD Type 2 (see Design Decisions below for why).
 
 **Facts**
 - `fct_match` — one row per match
-- `fct_match_player` — one row per player per match; also carries its own copies of `region_id`, `lobby_type_id`, `game_mode_id`, `match_date`, `patch`, and `side_id`/`is_winner` so it can relate to those conformed dimensions directly (see Design Decision #6)
+- `fct_match_player` — one row per player per match; also carries its own copies of `region_id`, `lobby_type_id`, `game_mode_id`, `match_date`, `patch`, and `side_id`/`is_winner` so it can relate to those conformed dimensions directly (see Design Decision #9)
 - `fct_match_side_performance` — one row per side per match (tower/barracks status decoded from the raw bitmasks, kill count); same denormalized dimension keys as `fct_match_player`
 - `fct_player_activity_streak` — one row per run of consecutive days a player played at least one match, built from `fct_match_player` with a gaps-and-islands pattern; private-profile players are excluded, and it's a full rebuild each run (not incremental) because a streak can span several load batches
 - `fct_match_gold_advantage` — planned, not yet built; `stg_matches__match_gold_advantage` exists in staging (Radiant's gold lead by minute, per match) but no mart fact consumes it yet
@@ -105,8 +106,7 @@ multiple private-profile players would otherwise collapse their rows onto
 the same key. `player_slot` is always unique per match regardless of
 profile privacy, so it doesn't have that problem.
 
-ERD reference (will be replaced with an embedded diagram image):
-[Dota 2 Star Schema](https://claude.ai/artifact/1owK8c2Mn2QB9QvjxR3B2A)
+The full mart-layer ERD, built from the dbt models and their tests, is in [docs/erd.md](docs/erd.md).
 
 ## 🔄 ETL Flow
 
@@ -125,7 +125,7 @@ is complete._
 
 Checks run at the source, staging, snapshot, and mart layers: not-null,
 uniqueness, `accepted_range`/`accepted_values`, `relationships`, and a few
-business-rule checks specific to this data (see Design Decision #5 on why
+business-rule checks specific to this data (see Design Decision #8 on why
 some of these deliberately overlap across layers). `fct_match.sql`,
 `fct_match_player.sql`, and `fct_match_side_performance.sql` now each have
 their own schema `.yml` with a full set of tests — all currently passing.
@@ -237,23 +237,24 @@ The model answers population-level questions about Dota 2 matches, players and h
 | Documentation | Model and column descriptions in each model's `.yml` |
 | dbt Fusion static analysis | `+static_analysis: strict` in `dbt_project.yml` |
 
-## 🧭 Design Decisions
+## 🧭 Design Decisions and Trade-offs
 
-The main decisions made while building the project, and why.
+The main choices I made in this project, why I made them, and what they cost.
 
-| # | Decision | Why |
-|---|---|---|
-| 1 | **The raw layer keeps data exactly as received.** No filtering, cleaning or deduplication during ingestion. All of that happens in dbt. | Raw data is the record of what the source sent. Anything dropped at ingestion is lost for good, while logic in dbt can be changed and re-run. |
-| 2 | **Public matches are sampled, not fully collected.** Each run starts from a match ID a little behind the newest one and pages backward. It stops at a page limit or at the last match already loaded. | Starting from the newest IDs picked up too many short matches, because longer games were still being played. Starting a little behind fixes that. The page limit matches how many match details the loader can fetch per run, so the queue doesn't grow. |
-| 3 | **`dim_player` has an "unknown" row** (`player_key = '-1'`, `account_id` null, `is_anonymous = true`) for players with private profiles. It is added with `UNION ALL` in `dim_player.sql`, like the unknown rows in every other dimension. | OpenDota leaves out `account_id` for private profiles. An unknown row keeps every fact row joined to a player without dropping data. Using the same pattern everywhere keeps the dimensions consistent. |
-| 4 | **Heroes can have several roles,** so roles live in `dim_role` with a `bridge_hero_role` table (one row per hero and role). | A hero like Anti-Mage is a Carry, Escape and Nuker at once. A bridge table is the standard way to model that without forcing one role per hero. |
-| 5 | **`dim_hero` keeps history (SCD Type 2).** Other dimensions overwrite old values. | Heroes change almost every patch. Keeping history means each match shows the hero as it was when the match was played. |
-| 6 | **Hero history is built with a dbt snapshot** on top of an ephemeral staging model, using the `check` strategy instead of `timestamp`. | The staging step only feeds the snapshot, so it doesn't need its own table. Hero data is fully reloaded each run, which gives every row a new timestamp even when nothing changed. `check` compares the actual columns and only saves a new version when something really changed. |
-| 7 | **Some tests repeat across layers.** For example, hero ID uniqueness is tested in staging, in the snapshot and in `dim_hero`. | In production you would usually test each rule once, where it can first break, to save compute. This is a learning project, so the extra tests stay on purpose, to see how a snapshot can break and catch it at each layer. |
-| 8 | **Child facts carry their own dimension keys** (`region_id`, `lobby_type_id`, `game_mode_id`, `match_date`) instead of linking to `fct_match`. `match_id` stays on the facts as a plain column, with no `dim_match`. | Power BI can't have two active paths between the same tables, so each fact connects directly to the dimensions it needs. The repeated columns cost very little storage. Match-level numbers like duration and kills are not copied to player rows, because adding them up across 10 players would count them 10 times. |
-| 9 | **Tower and barracks status is decoded in dbt.** The raw bitmask numbers are turned into named true/false columns (like `top_tier_1`) with Snowflake's `GETBIT`. | DAX can't decode bits easily or quickly. Doing it once in SQL on an incremental table is cheaper, and report users get clear column names instead of numbers they would need to decode. |
-| 10 | **Zero-duration matches are kept and flagged** (`is_zero_duration`), not deleted. | They still count as matches, but they break per-minute numbers. So they are left out only of duration, GPM, XPM and KDA, and tracked as a data quality issue. |
-| 11 | **The dashboard uses WAU instead of MAU,** and stickiness is the latest day's DAU divided by WAU over the last 7 days. WAU stays blank until the data has a full 7 days. | The data covers about three weeks, so a 30-day MAU would never have a full window. Using metrics the data can actually support keeps the numbers honest. |
+| # | Decision | Why | Trade-off |
+|---|---|---|---|
+| 1 | The raw layer keeps data exactly as it comes from the API. No filtering, cleaning or removing duplicates when loading. All of that happens in dbt. | Raw data is the record of what the API sent. If I drop something while loading, it's gone for good. Logic in dbt can be changed and run again. | Raw has duplicates and keeps growing, so every model that reads it has to deal with duplicates. |
+| 2 | Public matches are a sample, not every match. Each run starts a little behind the newest match ID and goes backward. It stops after a set number of pages, or when it reaches matches already loaded. | Starting from the newest IDs gave too many short matches, because longer games weren't finished yet. Starting a little behind fixes this. The page limit matches how many match details the loader can get per run, so the list of waiting matches doesn't grow. | It's a sample, so most players show up in only one or two matches. If a run fails after the first page, the next run skips the second page's matches, and they never get loaded. |
+| 3 | Running the pipeline again gives the same final tables. Raw can get the same match twice (for example, after a failed run), but dbt removes the duplicates. It keeps one row per match ID, the newest load. Both fact tables update rows by keys that come from the API: `match_id` in `fct_match`, and `match_id` + `player_slot` in `fct_match_player`. `unique` tests check these keys on every build. | Running again after a failure gives the same result. The keys come from the API, not from the load, so a match loaded again replaces its old rows instead of adding new ones. | • Duplicates are removed in `fct_match`, not in staging, so other models that read `stg_matches` still see them. In a bigger project I'd remove them in staging.<br>• If two copies of a match have the same load ID, the model can pick either one. Adding `_dlt_id` as a second sort fixes it.<br>• The control table uses `_dlt_id`, not `match_id`. So when the same match is picked again, its details are fetched again, which uses extra API calls.<br>• Heroes and the constants tables (game modes, lobby types, regions, items) are emptied and then reloaded. If a load fails or another job reads the table at the same time, it can be empty for a moment. dlt's `insert-from-staging` option fixes this. |
+| 4 | `dim_player` has an "unknown" row (`player_id = '-1'`, `account_id` null, `is_anonymous = true`) for players with private profiles. It's added with `UNION ALL` in `dim_player.sql`, the same way as the unknown rows in every other dimension. | OpenDota doesn't give `account_id` for private profiles. The unknown row keeps every fact row linked to a player, so no data is lost. Using the same pattern everywhere keeps the dimensions consistent. | All private players become one "player", so they're left out of player counts and their stats can't be told apart. |
+| 5 | A hero can have several roles, so roles are in `dim_role`, linked by a `bridge_hero_role` table (one row per hero and role). | A hero like Anti-Mage is a Carry, Escape and Nuker at the same time. A bridge table is the normal way to model this without forcing one role per hero. | Role totals add up to more than the overall total, because one hero counts under each of its roles. It also needs care in Power BI. |
+| 6 | `dim_hero` keeps history (SCD Type 2). Other dimensions just replace old values. | Heroes change almost every patch. Keeping history records each version of a hero and when it was active. | History starts from the first snapshot, and a change is caught only when the pipeline runs. Fact tables currently link to the hero's current version, not the version at match time, so a match shows the hero as it is today. Linking on match date would fix this. |
+| 7 | Hero history is built with a dbt snapshot on top of an ephemeral staging model, using the `check` strategy instead of `timestamp`. | The staging step only feeds the snapshot, so it doesn't need its own table. Hero data is fully reloaded every run, so every row gets a new timestamp even when nothing changed. `check` compares the actual values and only saves a new version when something really changed. | `check` compares values on every run, which costs a little more than comparing timestamps. An ephemeral model can't be queried on its own when debugging. |
+| 8 | Some tests repeat across layers. For example, hero ID is tested for uniqueness in staging, in the snapshot and in `dim_hero`. | This is a learning project. I kept the extra tests on purpose, to see where a snapshot can break and catch it at each layer. | More compute and longer builds. In a real project you'd usually test each rule once, where it can first break. |
+| 9 | Child fact tables have their own dimension keys (`region_id`, `lobby_type_id`, `game_mode_id`, `match_date`) instead of linking through `fct_match`. `match_id` stays on the facts as a plain column, with no `dim_match`. | Power BI can't have two active paths between the same tables, so each fact links directly to the dimensions it needs. Match-level numbers like duration and kills aren't copied to player rows, because adding them up over 10 players would count them 10 times. | The same keys are repeated across facts. That takes little space, but they must stay consistent, so relationship tests check them. |
+| 10 | Tower and barracks status is decoded in dbt. The raw bitmask numbers become clear true/false columns (like `top_tier_1`), using Snowflake's `GETBIT`. | DAX can't decode bits easily or quickly. Doing it once in SQL is cheaper, and report users see clear column names instead of numbers. | The bit positions are fixed in the code. If the game changes them, the model has to change too. |
+| 11 | Zero-duration matches are kept and flagged (`is_zero_duration`), not deleted. | They still count as matches, but they break per-minute numbers, so they're tracked as a data quality issue. | Every duration-based measure (duration, GPM, XPM, KDA) has to leave them out. If one forgets, the averages are wrong. |
+| 12 | The dashboard uses WAU instead of MAU. Stickiness is the latest day's DAU divided by WAU over the last 7 days. WAU stays blank until there are 7 full days of data. | The data covers about three weeks, so a 30-day MAU would never have a full month. Using metrics the data can support keeps the numbers honest. | DAU/WAU can't be compared directly with the usual DAU/MAU numbers other companies report. |
 
 
 ## 🚧 Status
