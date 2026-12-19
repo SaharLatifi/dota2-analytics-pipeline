@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "dota2_dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ef79f319-1938-4759-a3e2-182ead76da00"
+  }
+}

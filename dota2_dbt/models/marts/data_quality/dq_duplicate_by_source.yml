@@ -1,0 +1,30 @@
+models:
+  - name: dq_duplicate_by_source
+    description: >
+      Data-quality check on duplicate rows in the staging models. One row per
+      checked model. Duplicates come from the matches pipeline appending a
+      match more than once. The models and their key columns are set at the
+      top of dq_duplicate_by_source.sql, and the counts come from the
+      dq_duplicate_summary macro.
+    columns:
+      - name: source_table
+        description: Name of the checked staging model.
+        data_tests:
+          - not_null
+          - unique
+      - name: key_columns
+        description: Key columns that should identify one row, comma-separated.
+      - name: raw_rows
+        description: Total rows in the model.
+      - name: distinct_keys
+        description: Number of distinct key values.
+      - name: duplicate_rows
+        description: >
+          Rows beyond the first for each key (raw_rows - distinct_keys).
+          0 means no duplicates.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: keys_with_duplicates
+        description: Number of keys that appear more than once.

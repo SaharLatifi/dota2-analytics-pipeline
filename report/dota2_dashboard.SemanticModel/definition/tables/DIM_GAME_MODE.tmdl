@@ -1,0 +1,89 @@
+table DIM_GAME_MODE
+	lineageTag: c9d43b75-18b0-4ab1-b733-18728c7023a4
+
+	column GAME_MODE_ID
+		dataType: string
+		lineageTag: 06b13434-83af-4038-a468-b2fc497c25e8
+		summarizeBy: none
+		sourceColumn: GAME_MODE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE_GAME_MODE_ID
+		dataType: double
+		lineageTag: 3831691f-a6c5-4269-bad9-30fec4351516
+		summarizeBy: count
+		sourceColumn: SOURCE_GAME_MODE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column STAGING_GAME_MODE_ID
+		dataType: string
+		lineageTag: 4f43b217-5e19-416c-bce6-b2e0b9825736
+		summarizeBy: none
+		sourceColumn: STAGING_GAME_MODE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column GAME_MODE_NAME
+		dataType: string
+		lineageTag: 6199b4a8-80e9-43c1-b53d-cd352d013c6d
+		summarizeBy: none
+		sourceColumn: GAME_MODE_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column IS_BALANCED
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9cbdb81f-5441-4c68-a55c-724eac667d43
+		summarizeBy: none
+		sourceColumn: IS_BALANCED
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 87416135-6673-4c55-8cc0-75c13b8886dc
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 17297e2a-d0c5-4989-a5ea-9aac2c696e6e
+			defaultHierarchy: LocalDateTable_f84988b5-f8bc-434c-add8-bef58c45bf31.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 794c0a8f-3445-40aa-bcc2-a4ec2549a85b
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 283336bd-6e5b-41ff-87ac-7d7791f4aa4a
+			defaultHierarchy: LocalDateTable_a72ae400-4e4b-4d21-bd92-566af5e77a42.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_GAME_MODE = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_GAME_MODE_Table = MASTER_DATA_Schema{[Name="DIM_GAME_MODE",Kind="Table"]}[Data]
+				in
+				    DIM_GAME_MODE_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

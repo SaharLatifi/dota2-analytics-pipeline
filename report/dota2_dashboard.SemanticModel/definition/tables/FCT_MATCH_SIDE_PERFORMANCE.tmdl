@@ -1,0 +1,367 @@
+table FCT_MATCH_SIDE_PERFORMANCE
+	lineageTag: 9c58387c-d820-4ebd-80c1-a97935e165f2
+
+	column MATCH_PERFORMANCE_TEAM_ID
+		dataType: string
+		lineageTag: b506c1f1-a319-4b5d-9400-ec5cd169e7db
+		summarizeBy: none
+		sourceColumn: MATCH_PERFORMANCE_TEAM_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MATCH_ID
+		dataType: string
+		lineageTag: 62be3c91-0de0-498b-80d9-b64f0bd8970e
+		summarizeBy: none
+		sourceColumn: MATCH_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SIDE_ID
+		dataType: double
+		lineageTag: f270e248-9e2d-4a20-b97d-940c347ca614
+		summarizeBy: none
+		sourceColumn: SIDE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IS_WINNER
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e5b1d873-f7b0-433c-bcd7-ca8b974fb0da
+		summarizeBy: none
+		sourceColumn: IS_WINNER
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION_ID
+		dataType: string
+		lineageTag: edbd9f01-9682-474c-8afc-1385ea2a9db8
+		summarizeBy: none
+		sourceColumn: REGION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOBBY_TYPE_ID
+		dataType: string
+		lineageTag: cd3388b0-3886-49c8-8fa6-eee262a3176a
+		summarizeBy: none
+		sourceColumn: LOBBY_TYPE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column GAME_MODE_ID
+		dataType: string
+		lineageTag: 378aa8ba-8884-4d75-851c-c8c6c8040883
+		summarizeBy: none
+		sourceColumn: GAME_MODE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MATCH_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7723298f-1c65-499e-bf92-46d33610183b
+		summarizeBy: none
+		sourceColumn: MATCH_DATE
+
+		variation Variation
+			isDefault
+			relationship: 95b10fc4-7668-4ed0-a4bc-3b86a59b3722
+			defaultHierarchy: LocalDateTable_055accd0-0433-401f-b60d-873d0f3ea9a4.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PATCH
+		dataType: double
+		lineageTag: a2245260-9456-4e0a-9fae-af805d12bc75
+		summarizeBy: sum
+		sourceColumn: PATCH
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOP_TIER_1
+		dataType: double
+		lineageTag: a69ba0f8-0b94-4d68-90f1-003adc78199f
+		summarizeBy: sum
+		sourceColumn: TOP_TIER_1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOP_TIER_2
+		dataType: double
+		lineageTag: 63f8900e-f4de-4d28-815d-be05a94b8606
+		summarizeBy: sum
+		sourceColumn: TOP_TIER_2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOP_TIER_3
+		dataType: double
+		lineageTag: 78d0ecc7-fcd1-49d1-8015-aa9d3575e87d
+		summarizeBy: sum
+		sourceColumn: TOP_TIER_3
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MIDDLE_TIER_1
+		dataType: double
+		lineageTag: 072c6fc9-728d-49ab-8677-1fc4b081e8d9
+		summarizeBy: sum
+		sourceColumn: MIDDLE_TIER_1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MIDDLE_TIER_2
+		dataType: double
+		lineageTag: 4074a78e-4e9a-497e-9791-38b729e87c2a
+		summarizeBy: sum
+		sourceColumn: MIDDLE_TIER_2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MIDDLE_TIER_3
+		dataType: double
+		lineageTag: 689eff89-81fc-4909-8459-0e9d3c3c46f8
+		summarizeBy: sum
+		sourceColumn: MIDDLE_TIER_3
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BOTTOM_TIER_1
+		dataType: double
+		lineageTag: 13d0213d-9224-47f3-b48c-6f90c6046fde
+		summarizeBy: sum
+		sourceColumn: BOTTOM_TIER_1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BOTTOM_TIER_2
+		dataType: double
+		lineageTag: 29aa613c-44e3-4b4d-b464-a2b082e1e1e6
+		summarizeBy: sum
+		sourceColumn: BOTTOM_TIER_2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BOTTOM_TIER_3
+		dataType: double
+		lineageTag: b928c0f2-49f5-4e51-b6c3-f028c9ca3864
+		summarizeBy: sum
+		sourceColumn: BOTTOM_TIER_3
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ANCIENT_TOP
+		dataType: double
+		lineageTag: c4b7270d-3450-48a1-8425-fe727cae76cf
+		summarizeBy: sum
+		sourceColumn: ANCIENT_TOP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ANCIENT_BOTTOM
+		dataType: double
+		lineageTag: 69540df8-8ce2-4003-a7b0-03765bcfe3e9
+		summarizeBy: sum
+		sourceColumn: ANCIENT_BOTTOM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOP_MELEE
+		dataType: double
+		lineageTag: 59397ee3-9460-47a1-9f88-f47c3e6e7c05
+		summarizeBy: sum
+		sourceColumn: TOP_MELEE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOP_RANGED
+		dataType: double
+		lineageTag: 0edde8dc-b85d-453a-994c-58edcbdf303a
+		summarizeBy: sum
+		sourceColumn: TOP_RANGED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MIDDLE_MELEE
+		dataType: double
+		lineageTag: 97167c2c-2a40-44b4-8dba-0f3b0153e729
+		summarizeBy: sum
+		sourceColumn: MIDDLE_MELEE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MIDDLE_RANGED
+		dataType: double
+		lineageTag: 8315f7c6-a65c-46f4-a768-cac01f468763
+		summarizeBy: sum
+		sourceColumn: MIDDLE_RANGED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BOTTOM_MELEE
+		dataType: double
+		lineageTag: e51789ca-8a80-46fa-864e-2d6ca179a1d4
+		summarizeBy: sum
+		sourceColumn: BOTTOM_MELEE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BOTTOM_RANGED
+		dataType: double
+		lineageTag: cd3d04a0-b356-469d-8253-754a26019dcf
+		summarizeBy: sum
+		sourceColumn: BOTTOM_RANGED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOTAL_TOWER_COUNT
+		dataType: double
+		lineageTag: 3ec5a62e-1cdb-49b3-be74-87c90c0fc3fc
+		summarizeBy: sum
+		sourceColumn: TOTAL_TOWER_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOTAL_BARRACKS_COUNT
+		dataType: double
+		lineageTag: 02f9f249-ec25-42e1-9246-a7914c0db314
+		summarizeBy: sum
+		sourceColumn: TOTAL_BARRACKS_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column KILL_COUNT
+		dataType: double
+		lineageTag: 81e73b11-e0ce-45f1-9042-ff5af1b67a5f
+		summarizeBy: sum
+		sourceColumn: KILL_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RADIANT_TOWER_STATUS_BITMASK
+		dataType: double
+		lineageTag: f041d8e3-b0c2-4472-b4a4-e830b5060529
+		summarizeBy: sum
+		sourceColumn: RADIANT_TOWER_STATUS_BITMASK
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RADIANT_BARRACKS_STATUS_BITMASK
+		dataType: double
+		lineageTag: 198a2e69-ac2b-4080-81f7-f694c35ddf79
+		summarizeBy: sum
+		sourceColumn: RADIANT_BARRACKS_STATUS_BITMASK
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DLT_ROW_ID
+		dataType: string
+		lineageTag: d04f77b1-46c2-4b28-abc3-310a21cc733d
+		summarizeBy: none
+		sourceColumn: DLT_ROW_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DLT_LOAD_ID
+		dataType: string
+		lineageTag: d2922e45-7d06-434f-9c9c-874d86578c81
+		summarizeBy: none
+		sourceColumn: DLT_LOAD_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1fa1b202-24ce-47d9-b12c-7af4fbae342e
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 39d3f604-69c3-43e4-bfa7-dbc67761b1c0
+			defaultHierarchy: LocalDateTable_1a0d27bb-6478-4fae-9a1e-d7d844d8c630.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1d4803eb-9758-49fb-afa7-2d671ebdbef8
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 78f99fd2-a544-48e1-bf50-a68896c31587
+			defaultHierarchy: LocalDateTable_843d6bb6-5745-4916-ae77-977b7657305c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FCT_MATCH_SIDE_PERFORMANCE = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MATCHES_Schema = DOTA2_MART_Database{[Name="MATCHES",Kind="Schema"]}[Data],
+				    FCT_MATCH_SIDE_PERFORMANCE_Table = MATCHES_Schema{[Name="FCT_MATCH_SIDE_PERFORMANCE",Kind="Table"]}[Data]
+				in
+				    FCT_MATCH_SIDE_PERFORMANCE_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

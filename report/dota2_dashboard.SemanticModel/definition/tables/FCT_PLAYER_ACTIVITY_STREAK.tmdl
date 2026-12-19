@@ -1,0 +1,108 @@
+table FCT_PLAYER_ACTIVITY_STREAK
+	lineageTag: 0a31d9a0-1e0b-48f2-9402-9586f48edbb1
+
+	column PLAYER_ACTIVITY_STREAK_ID
+		dataType: string
+		lineageTag: cb687d6c-2aa2-4a4f-916c-1602328e2172
+		summarizeBy: none
+		sourceColumn: PLAYER_ACTIVITY_STREAK_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PLAYER_ID
+		dataType: string
+		lineageTag: f3a16400-0081-419a-a909-30b31d34348a
+		summarizeBy: none
+		sourceColumn: PLAYER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column STREAK_START_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a7c8f105-54bc-4b3e-a08c-4d2c1ccd4632
+		summarizeBy: none
+		sourceColumn: STREAK_START_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column STREAK_END_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ddaed6cf-c36c-42b9-9b4f-5c72abe98662
+		summarizeBy: none
+		sourceColumn: STREAK_END_DATE
+
+		variation Variation
+			isDefault
+			relationship: 1ef9e665-26ee-4963-af88-ee9906259fa7
+			defaultHierarchy: LocalDateTable_c57b6352-28a7-425f-8cf1-669591990a54.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column STREAK_LENGTH_DAYS
+		dataType: double
+		lineageTag: 5c724f60-d1c1-4f55-b836-32d8742d6efb
+		summarizeBy: sum
+		sourceColumn: STREAK_LENGTH_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IS_CURRENT
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d32889c9-62ee-43e4-839b-0b5fbd3c56e9
+		summarizeBy: none
+		sourceColumn: IS_CURRENT
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b3129fb1-4c6c-4a78-aa23-8efb3402fcea
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 2afdeaa1-7d59-435a-8e7b-318e09e5468c
+			defaultHierarchy: LocalDateTable_8272f321-0fe3-47ec-a941-b0bf7df0bcb0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 747eb696-f5c5-490f-9edc-477428df6eaf
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 9db9874b-28b6-41d0-82e6-3e4f1b2acffd
+			defaultHierarchy: LocalDateTable_6d6af11d-f002-4b60-9b9b-497cf08b69ae.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FCT_PLAYER_ACTIVITY_STREAK = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MATCHES_Schema = DOTA2_MART_Database{[Name="MATCHES",Kind="Schema"]}[Data],
+				    FCT_PLAYER_ACTIVITY_STREAK_Table = MATCHES_Schema{[Name="FCT_PLAYER_ACTIVITY_STREAK",Kind="Table"]}[Data]
+				in
+				    FCT_PLAYER_ACTIVITY_STREAK_Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

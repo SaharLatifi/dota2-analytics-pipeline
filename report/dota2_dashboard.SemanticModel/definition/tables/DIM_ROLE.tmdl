@@ -1,0 +1,62 @@
+table DIM_ROLE
+	lineageTag: a81b0a7b-70f1-4b2a-a141-dfe65bc51a2b
+
+	column ROLE_ID
+		dataType: string
+		lineageTag: f1595495-4dff-4897-9203-e2a06f350699
+		summarizeBy: none
+		sourceColumn: ROLE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ROLE_NAME
+		dataType: string
+		lineageTag: f153a11d-5755-4139-bc4e-33afd3aea41c
+		summarizeBy: none
+		sourceColumn: ROLE_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9035206c-cca0-468a-95d7-b8862c6db10b
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 8e7f2168-85aa-42d8-b37f-1fb05d3d314e
+			defaultHierarchy: LocalDateTable_255e6bf3-0475-41db-ac11-85c989784d89.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8db6bebd-4247-4438-b40e-b47e1a9295d7
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 01a7a52c-f1c2-4e16-8b0a-7865981ee162
+			defaultHierarchy: LocalDateTable_1be7550d-21c4-4b12-89c4-704bcec46410.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_ROLE = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_ROLE_Table = MASTER_DATA_Schema{[Name="DIM_ROLE",Kind="Table"]}[Data]
+				in
+				    DIM_ROLE_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

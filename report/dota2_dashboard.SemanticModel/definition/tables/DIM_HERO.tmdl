@@ -1,0 +1,142 @@
+table DIM_HERO
+	lineageTag: 0fc8fcd8-434a-415c-ab5d-3e0f4cf97654
+
+	column HERO_ID
+		dataType: string
+		lineageTag: 40d81202-657d-4f2c-b6a7-415ad015d7be
+		summarizeBy: none
+		sourceColumn: HERO_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE_HERO_ID
+		dataType: double
+		lineageTag: 969f82cb-2885-4672-9c59-ffa0a14c08ff
+		summarizeBy: none
+		sourceColumn: SOURCE_HERO_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column STAGING_HERO_ID
+		dataType: string
+		lineageTag: 9bbd4145-689e-4061-be9a-57c2dac181a3
+		summarizeBy: none
+		sourceColumn: STAGING_HERO_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column HERO_NAME
+		dataType: string
+		lineageTag: 6e7eaed3-ad37-4c79-a3a5-5d44fe603af6
+		summarizeBy: none
+		sourceColumn: HERO_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRIMARY_ATTRIBUTE
+		dataType: string
+		lineageTag: 235e2b12-1353-4065-a50e-604fc0163779
+		summarizeBy: none
+		sourceColumn: PRIMARY_ATTRIBUTE
+
+		annotation SummarizationSetBy = Automatic
+
+	column ATTACK_TYPE
+		dataType: string
+		lineageTag: 8493b336-3d8a-4d39-92bc-8dda3c3b6e47
+		summarizeBy: none
+		sourceColumn: ATTACK_TYPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column LEG_COUNT
+		dataType: double
+		lineageTag: f859559c-9df2-4b2f-b24e-fde4cc060f7f
+		summarizeBy: none
+		sourceColumn: LEG_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DBT_SCD_ID
+		dataType: string
+		lineageTag: d7538f97-ccf4-49cb-9226-bc928df2dfbe
+		summarizeBy: none
+		sourceColumn: DBT_SCD_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DBT_VALID_FROM
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7b8865b3-f10d-49eb-b1a3-5b73a500e012
+		summarizeBy: none
+		sourceColumn: DBT_VALID_FROM
+
+		variation Variation
+			isDefault
+			relationship: 1717c97d-23c1-43de-a49c-b53dd4312b40
+			defaultHierarchy: LocalDateTable_c9501bc8-f2d6-4ff9-97f1-dbcce1a8e543.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column DBT_VALID_TO
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3ac2b24c-d0e1-41ac-9817-2f5f003b9da4
+		summarizeBy: none
+		sourceColumn: DBT_VALID_TO
+
+		variation Variation
+			isDefault
+			relationship: 72f87152-6ca7-4b18-9ebc-019db3fa99ff
+			defaultHierarchy: LocalDateTable_afb83a31-ab51-4f31-9e26-6066352ff2f9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 656e3b0d-2447-4497-b6f6-fb0dceefc06f
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 7fd7b38d-e6df-44b8-b9a3-95bb4ed47243
+			defaultHierarchy: LocalDateTable_209315c3-0b2f-4f7b-b6ad-58406428fb93.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 02bc3e9f-9bf6-4a96-badf-a6e63e67b9a3
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 9cf33a3a-3c2b-4430-a5d5-945427b54682
+			defaultHierarchy: LocalDateTable_c80d1122-ccc1-480d-8de5-32dd2994e63e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_HERO = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_HERO_Table = MASTER_DATA_Schema{[Name="DIM_HERO",Kind="Table"]}[Data]
+				in
+				    DIM_HERO_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

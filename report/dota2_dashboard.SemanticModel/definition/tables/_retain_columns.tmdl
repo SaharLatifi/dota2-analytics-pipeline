@@ -1,0 +1,48 @@
+table _retain_columns
+	lineageTag: e8bf0509-38ae-4525-bb13-940deba473b1
+
+	column 'Column Label'
+		lineageTag: c2b2db14-2f0a-4bb7-9f77-6623aa3cd108
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Column Label]
+		sortByColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		formatString: 0
+		lineageTag: 019aa9e9-1c57-44bb-8ac3-ea2f46e2b547
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		lineageTag: 2b2e17c4-5bff-497d-8dfd-89ad47a1b012
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sort Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _retain_columns = calculated
+		mode: import
+		source = ```
+				
+				UNION
+				    (
+				        ROW("Value",-1,"Column Label","Cohort Size" , "Sort Order", "1" ) ,
+				        SELECTCOLUMNS
+				            (
+				                GENERATESERIES(1,29,1),
+				                "Value" , [Value] ,
+				                "Column Label" , "D" & FORMAT([VALUE] , "0") ,
+				                "Sort Order" , [Value] 
+				            )    
+				    )
+				```
+
+	annotation PBI_Id = b2efde62bc9a4703bd6036962a22e2b7
+

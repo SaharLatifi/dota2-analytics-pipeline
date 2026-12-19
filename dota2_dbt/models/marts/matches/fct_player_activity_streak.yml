@@ -62,3 +62,68 @@ models:
         description: Timestamp the row was built.
       - name: updated_at
         description: Timestamp the row was last rebuilt.
+
+unit_tests:
+  # Test 1: Consecutive activity for three days
+  - name: test_player_streak_consecutive
+    model: fct_player_activity_streak
+    given:
+      - input: ref('fct_match_player')
+        rows:
+          - {player_id: '101', match_date: '2026-01-01'}
+          - {player_id: '101', match_date: '2026-01-02'}
+          - {player_id: '101', match_date: '2026-01-03'}
+
+    expect:
+      rows:
+        - {player_id: '101', streak_start_date: '2026-01-01', streak_end_date: '2026-01-03', streak_length_days: 3, is_current: true}
+
+ # Test 2: A gap in activity creates two separate streaks
+  - name: test_player_streak_gap
+    model: fct_player_activity_streak
+    given:
+      - input: ref('fct_match_player')
+        rows:
+          - {player_id: '101', match_date: '2026-01-01'}
+          - {player_id: '101', match_date: '2026-01-02'}
+          - {player_id: '101', match_date: '2026-01-04'}
+          - {player_id: '101', match_date: '2026-01-05'}
+          - {player_id: '102', match_date: '2026-01-05'}
+          - {player_id: '102', match_date: '2026-01-06'}
+
+    expect:
+      rows:
+        - {player_id: '101', streak_start_date: '2026-01-01', streak_end_date: '2026-01-02', streak_length_days: 2, is_current: false}
+        - {player_id: '101', streak_start_date: '2026-01-04', streak_end_date: '2026-01-05', streak_length_days: 2, is_current: false}
+        - {player_id: '102', streak_start_date: '2026-01-05', streak_end_date: '2026-01-06', streak_length_days: 2, is_current: true}
+
+# Test 3: One day streaks are valid, and the is_current flag is correct
+  - name: test_player_streak_one_day
+    model: fct_player_activity_streak
+    given:
+      - input: ref('fct_match_player')
+        rows:
+          - {player_id: '101', match_date: '2026-01-01'}
+          - {player_id: '101', match_date: '2026-01-02'}
+          - {player_id: '101', match_date: '2026-01-04'}
+    expect:
+      rows:
+        - {player_id: '101', streak_start_date: '2026-01-01', streak_end_date: '2026-01-02', streak_length_days: 2, is_current: false}
+        - {player_id: '101', streak_start_date: '2026-01-04', streak_end_date: '2026-01-04', streak_length_days: 1, is_current: true}
+
+
+# Test 4:Duplicate match dates for a player are ignored, and the is_current flag is correct
+  - name: test_player_streak_duplicate_dates
+    model: fct_player_activity_streak
+    given:
+      - input: ref('fct_match_player')
+        rows:
+          - {player_id: '101', match_date: '2026-01-01'}
+          - {player_id: '101', match_date: '2026-01-02'}
+          - {player_id: '101', match_date: '2026-01-02'}
+          - {player_id: '101', match_date: '2026-01-02'}
+          - {player_id: '101', match_date: '2026-01-04'}
+    expect:
+      rows:
+        - {player_id: '101', streak_start_date: '2026-01-01', streak_end_date: '2026-01-02', streak_length_days: 2, is_current: false}
+        - {player_id: '101', streak_start_date: '2026-01-04', streak_end_date: '2026-01-04', streak_length_days: 1, is_current: true}

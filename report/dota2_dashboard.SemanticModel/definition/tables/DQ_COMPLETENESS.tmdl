@@ -1,0 +1,85 @@
+table DQ_COMPLETENESS
+	lineageTag: 6d9315cf-db2c-4791-9040-05d99af6e5bc
+
+	column COL_NAME
+		dataType: string
+		lineageTag: f4fd58ac-1874-4fcc-ab5e-d92a35d79130
+		summarizeBy: none
+		sourceColumn: COL_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE_TABLE
+		dataType: string
+		lineageTag: 918ca771-fb86-4bf7-b0c3-fe7115d04908
+		summarizeBy: none
+		sourceColumn: SOURCE_TABLE
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOTAL_ROWS
+		dataType: double
+		lineageTag: 72451ad8-98cd-4f94-b350-99148547fceb
+		summarizeBy: none
+		sourceColumn: TOTAL_ROWS
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOTAL_POPULATED
+		dataType: double
+		lineageTag: 7e8be36c-2028-4663-94ec-7e2cb9c15ffa
+		summarizeBy: none
+		sourceColumn: TOTAL_POPULATED
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOTAL_MISSING
+		dataType: double
+		formatString: #,0
+		lineageTag: a0453fc3-f8a6-4517-80ef-f1311056c3e8
+		summarizeBy: none
+		sourceColumn: TOTAL_MISSING
+
+		annotation SummarizationSetBy = User
+
+	column PCT_POPULATED
+		dataType: double
+		formatString: 0%;-0%;0%
+		lineageTag: 183afafd-f878-4ba7-9faa-d964c946bab3
+		summarizeBy: none
+		sourceColumn: PCT_POPULATED
+
+		annotation SummarizationSetBy = User
+
+	column MISSING_EXPECTED
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 48594366-1a88-46e4-8516-76ce5491c568
+		summarizeBy: none
+		sourceColumn: MISSING_EXPECTED
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMPLETENESS_FLAG
+		dataType: string
+		lineageTag: 70d94b85-c993-4a83-95ae-97f12b8f4f2d
+		summarizeBy: none
+		sourceColumn: COMPLETENESS_FLAG
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DQ_COMPLETENESS = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    DATA_QUALITY_Schema = DOTA2_MART_Database{[Name="DATA_QUALITY",Kind="Schema"]}[Data],
+				    DQ_COMPLETENESS_Table = DATA_QUALITY_Schema{[Name="DQ_COMPLETENESS",Kind="Table"]}[Data]
+				in
+				    DQ_COMPLETENESS_Table
+

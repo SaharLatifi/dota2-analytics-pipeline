@@ -1,0 +1,7 @@
+EVALUATE
+	SUMMARIZE
+                (
+                    FCT_MATCH_PLAYER,
+                    DIM_HERO[HERO_NAME],
+					"picked" , count(FCT_MATCH_PLAYER[match_player_id])
+				)

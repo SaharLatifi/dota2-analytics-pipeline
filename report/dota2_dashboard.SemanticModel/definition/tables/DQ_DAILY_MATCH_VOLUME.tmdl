@@ -1,0 +1,80 @@
+table DQ_DAILY_MATCH_VOLUME
+	lineageTag: 09303743-2057-489a-9951-b796a67e7e82
+
+	column MATCH_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b8f2474a-748b-461b-a392-a3a454bf15f4
+		summarizeBy: none
+		sourceColumn: MATCH_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MATCH_COUNT
+		dataType: double
+		lineageTag: 789b967e-6051-4dc3-a902-1dc2b60397b6
+		summarizeBy: none
+		sourceColumn: MATCH_COUNT
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MEDIAN_MATCH_COUNT
+		dataType: double
+		lineageTag: d8381456-2a41-4b97-aa26-0bfab98d02cf
+		summarizeBy: none
+		sourceColumn: MEDIAN_MATCH_COUNT
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MATCH_COUNT_RATIO
+		dataType: double
+		lineageTag: c9d85b31-3822-4f6a-8fb3-1f567eb29921
+		summarizeBy: none
+		sourceColumn: MATCH_COUNT_RATIO
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MATCH_QUALITY_FLAG
+		dataType: double
+		lineageTag: f9b6be61-c2cf-4e93-b45c-8222b4803b7f
+		summarizeBy: none
+		sourceColumn: MATCH_QUALITY_FLAG
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column THRESHOLD_MATCH_COUNT
+		dataType: double
+		lineageTag: 00cc7da9-e08c-4d49-b093-63bc147d7829
+		summarizeBy: none
+		sourceColumn: THRESHOLD_MATCH_COUNT
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition DQ_DAILY_MATCH_VOLUME = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    DATA_QUALITY_Schema = DOTA2_MART_Database{[Name="DATA_QUALITY",Kind="Schema"]}[Data],
+				    DQ_DAILY_MATCH_VOLUME_Table = DATA_QUALITY_Schema{[Name="DQ_DAILY_MATCH_VOLUME",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(DQ_DAILY_MATCH_VOLUME_Table,{{"MATCH_DATE", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

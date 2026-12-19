@@ -1,0 +1,70 @@
+table _trend_metrics
+	lineageTag: 9e68381b-5c4e-4abf-9ba6-4d5aa383c360
+
+	column _player_activity
+		lineageTag: 96659277-ec20-42e7-92df-3aacd819e5c6
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: '_player_activity Order'
+
+		relatedColumnDetails
+			groupByColumn: '_player_activity Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_player_activity Fields'
+		isHidden
+		lineageTag: 50708e0a-8008-4eb5-9ed4-e1d2a58ea757
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: '_player_activity Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_player_activity Order'
+		isHidden
+		formatString: 0
+		lineageTag: e5e73255-3f32-4fa7-897d-92ae392330f8
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		lineageTag: 024a3cec-0496-4ff3-8b11-b156623d691b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value5
+		formatString: 0
+		lineageTag: 4315495d-3d52-4251-9c2f-c6bca443a3c7
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value5]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _trend_metrics = calculated
+		mode: import
+		source =
+				{
+				    ("DAU",               NAMEOF('_measures'[_dau]),               0, "Active Players",   0),
+				    ("WAU",               NAMEOF('_measures'[_wau]),               1, "Active Players",   0),
+				    ("New Players",       NAMEOF('_measures'[_new_players]),       2, "New vs Returning", 1),
+				    ("Returning Players", NAMEOF('_measures'[_returning_players]), 3, "New vs Returning", 1),
+				    ("GPM",               NAMEOF('_measures'[_avg_gpm]),           4, "GPM & XPM",        2),
+				    ("XPM",               NAMEOF('_measures'[_avg_xpm]),           5, "GPM & XPM",        2),
+				    ("KDA",               NAMEOF('_measures'[_avg_kda]),           6, "KDA",              3)
+				}
+
+	annotation PBI_Id = e88f0aa314d4423fbf9d2eb83bcaad3a
+

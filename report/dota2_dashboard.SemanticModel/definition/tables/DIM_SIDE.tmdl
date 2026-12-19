@@ -1,0 +1,74 @@
+table DIM_SIDE
+	lineageTag: 62ab62bb-33b2-4826-92d2-9073b5edabf7
+
+	column SIDE_ID
+		dataType: double
+		lineageTag: 6de76f76-01ac-4fd6-b088-1b74769b71d4
+		summarizeBy: none
+		sourceColumn: SIDE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SOURCE_SIDE_ID
+		dataType: double
+		lineageTag: a619b41d-8a03-448b-ae85-6716d35bd3f9
+		summarizeBy: count
+		sourceColumn: SOURCE_SIDE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SIDE_NAME
+		dataType: string
+		lineageTag: 9e4d9496-6b2c-498e-98cd-72087d120369
+		summarizeBy: none
+		sourceColumn: SIDE_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8dc5afdb-1269-427d-a201-dbe1e2359c45
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: b8f5678b-f3ba-4620-94e1-c83eb5fd7bb3
+			defaultHierarchy: LocalDateTable_b1e196bd-f5d3-4c1b-8fb2-064c9399ebb7.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 06b0c72f-9072-4d32-897f-657fdea328a1
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 5567d76d-7b6e-4720-bff1-db6282027e31
+			defaultHierarchy: LocalDateTable_9f28e0ca-7b25-4035-b63d-0c4f0e1fbb9b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_SIDE = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_SIDE_Table = MASTER_DATA_Schema{[Name="DIM_SIDE",Kind="Table"]}[Data]
+				in
+				    DIM_SIDE_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

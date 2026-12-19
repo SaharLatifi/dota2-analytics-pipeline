@@ -1,0 +1,135 @@
+table DIM_ITEM
+	lineageTag: aecdbdc2-174f-4a48-bfc0-f90c80737975
+
+	column ITEM_ID
+		dataType: string
+		lineageTag: 15cf308e-0f64-44d3-b559-7f05a87056ba
+		summarizeBy: none
+		sourceColumn: ITEM_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE_ITEM_ID
+		dataType: double
+		lineageTag: 4516c11f-f1df-4025-913d-1840e91a5561
+		summarizeBy: none
+		sourceColumn: SOURCE_ITEM_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column STAGING_ITEM_ID
+		dataType: string
+		lineageTag: e41c0e86-2bc0-4d48-94ec-c5a11acbb338
+		summarizeBy: none
+		sourceColumn: STAGING_ITEM_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_NAME
+		dataType: string
+		lineageTag: 86bef4dd-4172-47d8-8a05-68835c1bc60c
+		summarizeBy: none
+		sourceColumn: ITEM_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_COST
+		dataType: double
+		lineageTag: 8362d947-d5ad-45f5-8315-c004fd9a2145
+		summarizeBy: none
+		sourceColumn: ITEM_COST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IS_DELETED
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8d9296e6-deb4-4f1b-8c3f-248c42324a11
+		summarizeBy: none
+		sourceColumn: IS_DELETED
+
+		annotation SummarizationSetBy = Automatic
+
+	column DBT_SCD_ID
+		dataType: string
+		lineageTag: f35248f2-3f1e-43ea-a16f-180e6c21f23a
+		summarizeBy: none
+		sourceColumn: DBT_SCD_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DBT_VALID_FROM
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 02857bfd-d178-42a1-9afd-437f510184bb
+		summarizeBy: none
+		sourceColumn: DBT_VALID_FROM
+
+		variation Variation
+			isDefault
+			relationship: 08647502-0ce0-442a-adde-586d1ee8ae7c
+			defaultHierarchy: LocalDateTable_49989317-dbbc-47d5-88d6-079bdfeabaec.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column DBT_VALID_TO
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1eb3617d-5264-4503-b5f7-e889d3fe6dfc
+		summarizeBy: none
+		sourceColumn: DBT_VALID_TO
+
+		variation Variation
+			isDefault
+			relationship: e88f16d4-c05b-44c0-a85a-485d79d8c3f5
+			defaultHierarchy: LocalDateTable_d5a97252-2f0d-47f0-9005-53094333ffb6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 52e2f2a9-1913-4da4-9aa6-6f4047c704c7
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 10f541ef-fbc6-458f-804f-907db17421c7
+			defaultHierarchy: LocalDateTable_e0b69524-578a-40c4-be2c-645ed662832c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: acbadbdd-8f0b-4e39-96c0-20c98956bf64
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 91695113-fcef-4e03-8498-93736d2a4b99
+			defaultHierarchy: LocalDateTable_2ca7253a-67d2-4169-87af-74e7522d0033.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_ITEM = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_ITEM_Table = MASTER_DATA_Schema{[Name="DIM_ITEM",Kind="Table"]}[Data]
+				in
+				    DIM_ITEM_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

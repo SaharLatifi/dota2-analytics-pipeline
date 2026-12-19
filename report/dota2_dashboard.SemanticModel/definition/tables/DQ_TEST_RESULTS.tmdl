@@ -1,0 +1,102 @@
+table DQ_TEST_RESULTS
+	lineageTag: 3ad8b636-d975-445b-bd69-ca0eccae0b9f
+
+	column INVOCATION_ID
+		dataType: string
+		lineageTag: e2f79957-cc86-4d08-adec-0e65764ad6a9
+		summarizeBy: none
+		sourceColumn: INVOCATION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RUN_STARTED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d6df6e88-e643-4ee5-bf9e-8c78fc12f302
+		summarizeBy: none
+		sourceColumn: RUN_STARTED_AT
+
+		variation Variation
+			isDefault
+			relationship: a344f5b1-7190-4690-ae42-4e6c2dbefd50
+			defaultHierarchy: LocalDateTable_70806593-b1e3-48c8-8aa2-30975f9da9b1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column TEST_NAME
+		dataType: string
+		lineageTag: ddecab87-ad04-478c-8643-b72ed05b45c7
+		summarizeBy: none
+		sourceColumn: TEST_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column TEST_UNIQUE_ID
+		dataType: string
+		lineageTag: 0c2b356b-3dfe-4352-9588-edec2c131acb
+		summarizeBy: none
+		sourceColumn: TEST_UNIQUE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column TESTED_MODEL
+		dataType: string
+		lineageTag: 7687b7b2-70c6-4130-8aa9-599d719b5718
+		summarizeBy: none
+		sourceColumn: TESTED_MODEL
+
+		annotation SummarizationSetBy = Automatic
+
+	column STATUS
+		dataType: string
+		lineageTag: 34f8ab8b-97b4-41c1-93e2-b4dc0fe962bf
+		summarizeBy: none
+		sourceColumn: STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column FAILURES
+		dataType: double
+		lineageTag: 80fd8410-8d12-47a9-802b-89ee6fd7bdac
+		summarizeBy: sum
+		sourceColumn: FAILURES
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column EXECUTION_TIME
+		dataType: double
+		lineageTag: 837bb518-aa7c-4bef-b978-49717c593430
+		summarizeBy: sum
+		sourceColumn: EXECUTION_TIME
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LOADED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 766de541-2140-4c27-85c4-1725fa305366
+		summarizeBy: none
+		sourceColumn: LOADED_AT
+
+		variation Variation
+			isDefault
+			relationship: 74763eb3-972d-4f9b-8dd7-21ac7dcbc870
+			defaultHierarchy: LocalDateTable_eeab1762-1580-449d-86bb-b9989670a4f8.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DQ_TEST_RESULTS = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    DATA_QUALITY_Schema = DOTA2_MART_Database{[Name="DATA_QUALITY",Kind="Schema"]}[Data],
+				    DQ_TEST_RESULTS_Table = DATA_QUALITY_Schema{[Name="DQ_TEST_RESULTS",Kind="Table"]}[Data]
+				in
+				    DQ_TEST_RESULTS_Table
+

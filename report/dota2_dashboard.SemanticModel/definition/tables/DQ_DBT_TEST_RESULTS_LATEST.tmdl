@@ -1,0 +1,89 @@
+table DQ_DBT_TEST_RESULTS_LATEST
+	lineageTag: e23ea808-7b09-40f7-a3c4-be8a2d85abb6
+
+	column INVOCATION_ID
+		dataType: string
+		lineageTag: d0481fa0-447a-4750-bd10-004e963c3e06
+		summarizeBy: none
+		sourceColumn: INVOCATION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RUN_STARTED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a584ac4d-4b42-450b-a989-378527d0f190
+		summarizeBy: none
+		sourceColumn: RUN_STARTED_AT
+
+		variation Variation
+			isDefault
+			relationship: 680b2033-2d34-4bc7-8ea0-935734e09ac3
+			defaultHierarchy: LocalDateTable_c5438d63-3f14-4dea-a889-e5f9a6097ef2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column TEST_NAME
+		dataType: string
+		lineageTag: 4137cbcb-96ad-4928-a9c0-500ec603c402
+		summarizeBy: none
+		sourceColumn: TEST_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column TEST_UNIQUE_ID
+		dataType: string
+		lineageTag: a8b1f016-cf7e-4d1c-9f0c-5d7c7aa97d8a
+		summarizeBy: none
+		sourceColumn: TEST_UNIQUE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column TESTED_MODEL
+		dataType: string
+		lineageTag: 81dc6f49-9c4f-40ad-aba0-f3072d6dd69b
+		summarizeBy: none
+		sourceColumn: TESTED_MODEL
+
+		annotation SummarizationSetBy = Automatic
+
+	column STATUS
+		dataType: string
+		lineageTag: 1af0c99e-55c2-4ab5-8b81-d1ef51498fa5
+		summarizeBy: none
+		sourceColumn: STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column FAILURES
+		dataType: double
+		formatString: 0
+		lineageTag: 48f69722-c913-41c3-a0e7-ca1bfdc98d27
+		summarizeBy: sum
+		sourceColumn: FAILURES
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column EXECUTION_TIME
+		dataType: double
+		lineageTag: 3d8d3933-3e97-4ee0-b704-0842b0996289
+		summarizeBy: sum
+		sourceColumn: EXECUTION_TIME
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition DQ_DBT_TEST_RESULTS_LATEST = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    DATA_QUALITY_Schema = DOTA2_MART_Database{[Name="DATA_QUALITY",Kind="Schema"]}[Data],
+				    DQ_DBT_TEST_RESULTS_LATEST_View = DATA_QUALITY_Schema{[Name="DQ_DBT_TEST_RESULTS_LATEST",Kind="View"]}[Data]
+				in
+				    DQ_DBT_TEST_RESULTS_LATEST_View
+

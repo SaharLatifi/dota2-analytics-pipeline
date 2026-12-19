@@ -1,0 +1,314 @@
+table FCT_MATCH
+	lineageTag: 9c04b632-0ad1-4674-b26a-276868fb5b8a
+
+	column MATCH_ID
+		dataType: string
+		lineageTag: cd5c3825-7c5a-4d57-b71e-171300d7fea7
+		summarizeBy: none
+		sourceColumn: MATCH_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column STAGING_MATCH_ID
+		dataType: string
+		lineageTag: a5d48460-e76d-4930-8201-6833d89f65df
+		summarizeBy: none
+		sourceColumn: STAGING_MATCH_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE_MATCH_ID
+		dataType: double
+		lineageTag: 930a68be-f7f5-4952-bb7f-cb6ff8780d6e
+		summarizeBy: none
+		sourceColumn: SOURCE_MATCH_ID
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MATCH_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 730ec672-855b-44ea-bed3-9262601c850e
+		summarizeBy: none
+		sourceColumn: MATCH_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column STARTED_AT
+		dataType: int64
+		formatString: 0
+		lineageTag: cb751a86-a53b-485f-a7a4-d82fdde222c5
+		summarizeBy: none
+		sourceColumn: STARTED_AT
+
+		annotation SummarizationSetBy = User
+
+	column DURATION_MIN
+		dataType: double
+		lineageTag: 02eef6d2-fd48-4d44-94b8-7279c41533c1
+		summarizeBy: none
+		sourceColumn: DURATION_MIN
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RADIANT_WIN
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 587d1cc5-bfc3-4c91-94bb-ae4d9806f94f
+		summarizeBy: none
+		sourceColumn: RADIANT_WIN
+
+		annotation SummarizationSetBy = Automatic
+
+	column RADIANT_TOWER_STATUS_BITMASK
+		dataType: double
+		lineageTag: c3337424-4c23-412e-9278-5281d8119687
+		summarizeBy: none
+		sourceColumn: RADIANT_TOWER_STATUS_BITMASK
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DIRE_TOWER_STATUS_BITMASK
+		dataType: double
+		lineageTag: 8f8c4d5a-a358-428a-95c8-b6a791a402a1
+		summarizeBy: none
+		sourceColumn: DIRE_TOWER_STATUS_BITMASK
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RADIANT_BARRACKS_STATUS_BITMASK
+		dataType: double
+		lineageTag: e2d50d03-0a87-472a-b4d0-4d843d2d329e
+		summarizeBy: none
+		sourceColumn: RADIANT_BARRACKS_STATUS_BITMASK
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DIRE_BARRACKS_STATUS_BITMASK
+		dataType: double
+		lineageTag: e1b06dbd-3a66-4c7f-bc8d-a426b81e6ff7
+		summarizeBy: none
+		sourceColumn: DIRE_BARRACKS_STATUS_BITMASK
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RADIANT_KILL_COUNT
+		dataType: double
+		lineageTag: b68f4ec3-4a3d-45ff-b2c6-82c5c2bb94df
+		summarizeBy: none
+		sourceColumn: RADIANT_KILL_COUNT
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DIRE_KILL_COUNT
+		dataType: double
+		lineageTag: 3c44f48e-742c-4d0d-891c-e9eac2ee8f93
+		summarizeBy: none
+		sourceColumn: DIRE_KILL_COUNT
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FIRST_BLOOD_TIME_SEC
+		dataType: double
+		lineageTag: 97f3148d-6813-4a84-8c03-8521b8f2e69f
+		summarizeBy: none
+		sourceColumn: FIRST_BLOOD_TIME_SEC
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HUMAN_PLAYERS
+		dataType: double
+		lineageTag: c290dac7-2fdf-4400-98aa-92be2e5695fd
+		summarizeBy: none
+		sourceColumn: HUMAN_PLAYERS
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LOBBY_TYPE_ID
+		dataType: string
+		lineageTag: 2fa8084a-91c7-405a-bb57-bb554e8ab56a
+		summarizeBy: none
+		sourceColumn: LOBBY_TYPE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column GAME_MODE_ID
+		dataType: string
+		lineageTag: df1f455c-e24a-4cbf-a2bf-23508bc87be5
+		summarizeBy: none
+		sourceColumn: GAME_MODE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION_ID
+		dataType: string
+		lineageTag: 351d8c08-836d-4e25-b628-4d38faef67c6
+		summarizeBy: none
+		sourceColumn: REGION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PATCH
+		dataType: double
+		lineageTag: 86f7ca7c-c6e4-48cb-88e0-801ab33aa949
+		summarizeBy: none
+		sourceColumn: PATCH
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PARSE_VERSION
+		dataType: double
+		lineageTag: b23c8761-6fac-4a11-b8d1-32907159beec
+		summarizeBy: none
+		sourceColumn: PARSE_VERSION
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IS_PARSED
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4cca1a88-8e5e-43aa-a787-40c59a5c4310
+		summarizeBy: none
+		sourceColumn: IS_PARSED
+
+		annotation SummarizationSetBy = Automatic
+
+	column DLT_ROW_ID
+		dataType: string
+		lineageTag: d6e5c934-4929-43c6-aef2-4f5df29c4b95
+		summarizeBy: none
+		sourceColumn: DLT_ROW_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DLT_LOAD_ID
+		dataType: string
+		lineageTag: 750c069c-4c8c-4a6a-8679-42e59d2a07bb
+		summarizeBy: none
+		sourceColumn: DLT_LOAD_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 908e615b-7920-4e2a-a412-bfc62c3e9715
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: bd6aca7f-8b1d-448b-bc31-a77d4a195927
+			defaultHierarchy: LocalDateTable_bc5f6078-4e72-4ffd-bbe5-1ca9445c93c9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c07ae1ca-c597-4e9f-a201-4851c9813d8b
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 3d40d25b-4c55-414c-b7e6-1d0250ec1111
+			defaultHierarchy: LocalDateTable_a1b89d9f-ca2e-4309-8986-d3dcbdbba672.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column WINNER_SIDE_ID
+		dataType: double
+		lineageTag: 090beb3f-172b-4ed2-a4e5-f7d841ca67d2
+		summarizeBy: none
+		sourceColumn: WINNER_SIDE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column STARTED_AT_HOUR
+		dataType: string
+		lineageTag: 96d9e452-31a9-4e97-b280-1de410553534
+		summarizeBy: none
+		sourceColumn: STARTED_AT_HOUR
+		sortByColumn: STARTED_AT
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column DURATION_BUCKET
+		dataType: string
+		lineageTag: 54a4a0b7-0dc5-424e-9890-38f9bebc39de
+		summarizeBy: none
+		sourceColumn: DURATION_BUCKET
+		sortByColumn: _duration_bucket_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column _duration_bucket_order = RELATED(_helper_duration_bucket_order[order])
+		formatString: 0
+		lineageTag: 27bb47d5-2c66-4fb9-8697-a69bb0ed2927
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column IS_ZERO_DURATION
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4386b8be-8682-482d-b25d-4a4ba88ea897
+		summarizeBy: none
+		sourceColumn: IS_ZERO_DURATION
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FCT_MATCH = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MATCHES_Schema = DOTA2_MART_Database{[Name="MATCHES",Kind="Schema"]}[Data],
+				    FCT_MATCH_Table = MATCHES_Schema{[Name="FCT_MATCH",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(FCT_MATCH_Table,{{"MATCH_DATE", type date}, {"STARTED_AT", type time}}),
+				    #"Extracted Hour" = Table.TransformColumns(#"Changed Type",{{"STARTED_AT", Time.Hour, Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Extracted Hour", "STARTED_AT_HOUR", each if [STARTED_AT] = 0 then "12 AM"
+				else if [STARTED_AT] < 12 then Text.From([STARTED_AT]) & " AM"
+				else if [STARTED_AT] = 12 then "12 PM"
+				else Text.From([STARTED_AT] - 12) & " PM")
+				in
+				    #"Added Custom"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

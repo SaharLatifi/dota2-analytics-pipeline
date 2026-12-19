@@ -1,0 +1,24 @@
+table _retention_days
+	lineageTag: 9cf32d69-3764-4204-be8d-c44bf5b7058d
+
+	column Value
+		formatString: 0
+		lineageTag: 46e4e184-810d-4b55-b626-5be03ef8d71c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Label' = "D" & FORMAT(_retention_days[Value],"0")
+		lineageTag: c6d9def9-0d16-46e8-8b5f-f18d56671e7e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _retention_days = calculated
+		mode: import
+		source = GENERATESERIES(0,29,1)
+
+	annotation PBI_Id = c45ffaec445e4c8bb44807929ed57aa6
+

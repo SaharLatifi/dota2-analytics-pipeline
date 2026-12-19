@@ -1,6 +1,6 @@
 with match_date_range as
 (
-        -- Bound the date spine to the loaded data, so days before the first load
+        -- Limit the date range to the available match dates in the fct_match table. This ensures that days before the first match
         -- and future days are not flagged as "no matches".
         select min(match_date) as min_match_date, max(match_date) as max_match_date
         from {{ ref('fct_match') }}
@@ -23,6 +23,7 @@ select
     d.match_date ,
     d.match_count,
     m.median_match_count,
+    m.median_match_count * {{ var('incomplete_day_threshold') }} as threshold_match_count,
     d.match_count / m.median_match_count as match_count_ratio,
     case
         when d.match_count = 0 then 1 -- "no_matches_day"

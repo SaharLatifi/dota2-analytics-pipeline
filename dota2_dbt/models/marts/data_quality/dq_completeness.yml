@@ -1,0 +1,50 @@
+models:
+  - name: dq_completeness
+    description: >
+      Data-quality check on how complete key raw columns are. One row per
+      checked column. Counts the populated and missing values in each
+      column of the raw_matches source. For hero_id, 0 counts as missing
+      (0 = no hero picked). The column list is set at the top of
+      dq_completeness.sql, and the counts come from the dq_completeness
+      macro.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - source_table
+              - col_name
+    columns:
+      - name: col_name
+        description: Name of the checked column.
+        data_tests:
+          - not_null
+      - name: source_table
+        description: Raw table the column belongs to (from the raw_matches source).
+        data_tests:
+          - not_null
+      - name: total_rows
+        description: Number of rows in source_table.
+      - name: total_populated
+        description: Rows where the column has a value (for hero_id, a value other than 0).
+      - name: total_missing
+        description: total_rows - total_populated.
+      - name: pct_populated
+        description: Share of populated rows, from 0 to 1 (1 = fully populated).
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: missing_expected
+        description: >
+          True if missing values are expected in this column (e.g. account_id
+          is hidden for private profiles).
+      - name: completeness_flag
+        description: >
+          OK = fully populated; Expected = has missing values, but they are
+          expected; Gap = has missing values that are not expected.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['OK', 'Expected', 'Gap']

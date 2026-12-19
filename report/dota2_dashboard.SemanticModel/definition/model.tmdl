@@ -1,0 +1,88 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DIM_DATES","DIM_GAME_MODE","DIM_HERO","DIM_ITEM","DIM_LOBBY_TYPE","DIM_PLAYER","DIM_RANK_BRACKET","DIM_REGION","DIM_ROLE","BRIDGE_HERO_ROLE","FCT_MATCH","FCT_MATCH_PLAYER","DIM_SIDE","FCT_MATCH_SIDE_PERFORMANCE","FCT_PLAYER_ACTIVITY_STREAK","_helper_duration_bucket_order","_helper_number_of_matches_Per_player_bucket","DQ_DAILY_MATCH_VOLUME","DQ_DUPLICATE_BY_SOURCE","DQ_COMPLETENESS","DQ_TEST_RESULTS","DQ_DBT_TEST_RESULTS_LATEST"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DaxQueryView_Desktop","DevMode"]
+
+ref table DIM_DATES
+ref table DateTableTemplate_2c0fc59b-fc18-44ec-908c-abde657b87ce
+ref table DIM_GAME_MODE
+ref table LocalDateTable_f84988b5-f8bc-434c-add8-bef58c45bf31
+ref table LocalDateTable_a72ae400-4e4b-4d21-bd92-566af5e77a42
+ref table DIM_HERO
+ref table LocalDateTable_c9501bc8-f2d6-4ff9-97f1-dbcce1a8e543
+ref table LocalDateTable_afb83a31-ab51-4f31-9e26-6066352ff2f9
+ref table LocalDateTable_209315c3-0b2f-4f7b-b6ad-58406428fb93
+ref table LocalDateTable_c80d1122-ccc1-480d-8de5-32dd2994e63e
+ref table DIM_ITEM
+ref table LocalDateTable_49989317-dbbc-47d5-88d6-079bdfeabaec
+ref table LocalDateTable_d5a97252-2f0d-47f0-9005-53094333ffb6
+ref table LocalDateTable_e0b69524-578a-40c4-be2c-645ed662832c
+ref table LocalDateTable_2ca7253a-67d2-4169-87af-74e7522d0033
+ref table DIM_LOBBY_TYPE
+ref table LocalDateTable_6cac9868-1c93-41fa-a5b1-dc5b20639ec1
+ref table LocalDateTable_be853e7f-16d6-4de6-a782-8b862889efa5
+ref table DIM_PLAYER
+ref table LocalDateTable_7692f6b1-c3ed-40ad-8880-e44a67a9e19d
+ref table LocalDateTable_b66f931a-d45d-4937-b467-f27a3daf6f90
+ref table LocalDateTable_29c67cc4-bbb0-482d-87e3-2cf55e9c00d4
+ref table LocalDateTable_9ae16e92-d97a-4673-8d85-1a0e905e4aab
+ref table LocalDateTable_df61a715-08df-4181-9d2a-3e9c7a6d8ac0
+ref table DIM_RANK_BRACKET
+ref table LocalDateTable_761dc90c-cd67-4738-9055-cef9bf61095b
+ref table LocalDateTable_fccad67a-4965-40a3-a513-a2bea3fc9782
+ref table DIM_REGION
+ref table LocalDateTable_73c368da-3529-4018-9972-6b2e630a85c6
+ref table LocalDateTable_8eded4e5-690b-44e7-8bbe-be5c320f86d5
+ref table DIM_ROLE
+ref table LocalDateTable_255e6bf3-0475-41db-ac11-85c989784d89
+ref table LocalDateTable_1be7550d-21c4-4b12-89c4-704bcec46410
+ref table BRIDGE_HERO_ROLE
+ref table LocalDateTable_0405dc3e-2c2b-46ff-ba34-8f88f35957ba
+ref table LocalDateTable_f8ab77e5-e6cb-4d8f-8325-8abce9a243f1
+ref table LocalDateTable_9b32601c-3b16-4f20-b2a9-8eccba599833
+ref table LocalDateTable_9530002b-6693-482f-9976-5fa5e070ebc6
+ref table FCT_MATCH
+ref table LocalDateTable_bc5f6078-4e72-4ffd-bbe5-1ca9445c93c9
+ref table LocalDateTable_a1b89d9f-ca2e-4309-8986-d3dcbdbba672
+ref table FCT_MATCH_PLAYER
+ref table LocalDateTable_91937a78-21ee-43c0-ab20-7762298acce1
+ref table LocalDateTable_fd664a87-0e6d-4c67-b081-b523280d6a13
+ref table _measures
+ref table DIM_SIDE
+ref table LocalDateTable_b1e196bd-f5d3-4c1b-8fb2-064c9399ebb7
+ref table LocalDateTable_9f28e0ca-7b25-4035-b63d-0c4f0e1fbb9b
+ref table FCT_MATCH_SIDE_PERFORMANCE
+ref table LocalDateTable_055accd0-0433-401f-b60d-873d0f3ea9a4
+ref table LocalDateTable_1a0d27bb-6478-4fae-9a1e-d7d844d8c630
+ref table LocalDateTable_843d6bb6-5745-4916-ae77-977b7657305c
+ref table _engagement_metrics
+ref table FCT_PLAYER_ACTIVITY_STREAK
+ref table LocalDateTable_c57b6352-28a7-425f-8cf1-669591990a54
+ref table LocalDateTable_8272f321-0fe3-47ec-a941-b0bf7df0bcb0
+ref table LocalDateTable_6d6af11d-f002-4b60-9b9b-497cf08b69ae
+ref table _helper_duration_bucket_order
+ref table _helper_number_of_matches_Per_player_bucket
+ref table _retention_days
+ref table _retain_columns
+ref table _trend_metrics
+ref table DQ_DAILY_MATCH_VOLUME
+ref table DQ_DUPLICATE_BY_SOURCE
+ref table DQ_COMPLETENESS
+ref table DQ_TEST_RESULTS
+ref table LocalDateTable_70806593-b1e3-48c8-8aa2-30975f9da9b1
+ref table LocalDateTable_eeab1762-1580-449d-86bb-b9989670a4f8
+ref table DQ_DBT_TEST_RESULTS_LATEST
+ref table LocalDateTable_c5438d63-3f14-4dea-a889-e5f9a6097ef2
+
+ref cultureInfo en-US
+

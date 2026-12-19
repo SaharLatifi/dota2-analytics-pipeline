@@ -1,0 +1,89 @@
+table DIM_LOBBY_TYPE
+	lineageTag: 5bac3c82-a172-4a1d-a5e7-fce6534e5a8b
+
+	column LOBBY_TYPE_ID
+		dataType: string
+		lineageTag: a18bfc21-8100-4f02-b59c-056cc80d2690
+		summarizeBy: none
+		sourceColumn: LOBBY_TYPE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE_LOBBY_TYPE_ID
+		dataType: double
+		lineageTag: 99f54c6f-7bcd-4322-83e2-55b879a2cd07
+		summarizeBy: count
+		sourceColumn: SOURCE_LOBBY_TYPE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column STAGING_LOBBY_TYPE_ID
+		dataType: string
+		lineageTag: 791d61f4-7e6c-491a-b692-89f62a289f0e
+		summarizeBy: none
+		sourceColumn: STAGING_LOBBY_TYPE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOBBY_TYPE_NAME
+		dataType: string
+		lineageTag: ff5b07bc-c33f-4e78-9879-eaa34cb06b18
+		summarizeBy: none
+		sourceColumn: LOBBY_TYPE_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column IS_BALANCED
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8d9d3ec0-e597-4b21-9b86-638bebe81d73
+		summarizeBy: none
+		sourceColumn: IS_BALANCED
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 96c0e793-8757-4d00-a060-290e2aaf784f
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 61a7acd2-6b71-4116-ac6f-8c57ff5f597f
+			defaultHierarchy: LocalDateTable_6cac9868-1c93-41fa-a5b1-dc5b20639ec1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 30a5b8f9-2288-4f89-b207-aba6cc9875b1
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 62adc59e-8b15-4aad-a3e9-db6e086b08d1
+			defaultHierarchy: LocalDateTable_be853e7f-16d6-4de6-a782-8b862889efa5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_LOBBY_TYPE = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_LOBBY_TYPE_Table = MASTER_DATA_Schema{[Name="DIM_LOBBY_TYPE",Kind="Table"]}[Data]
+				in
+				    DIM_LOBBY_TYPE_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

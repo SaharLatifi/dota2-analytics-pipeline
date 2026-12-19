@@ -1,0 +1,82 @@
+table DIM_REGION
+	lineageTag: 315f17f3-a601-4147-9fb1-d4e9af3b9ea8
+
+	column REGION_ID
+		dataType: string
+		lineageTag: 2f133959-7f32-4a54-a203-cd9b569c079a
+		summarizeBy: none
+		sourceColumn: REGION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE_REGION_ID
+		dataType: double
+		lineageTag: ad91e873-cde0-413b-86ca-4645a1d3c7c3
+		summarizeBy: count
+		sourceColumn: SOURCE_REGION_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column STAGING_REGION_ID
+		dataType: string
+		lineageTag: e4aa8166-4e1a-4b1a-a128-177546c14e38
+		summarizeBy: none
+		sourceColumn: STAGING_REGION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION_NAME
+		dataType: string
+		lineageTag: d113edc6-528d-44be-82d4-3ae6b0010dde
+		summarizeBy: none
+		sourceColumn: REGION_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7ae88857-0dcf-4d73-9c49-700d4bfbce64
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 28b44d8c-5884-4649-90f3-d168b448df46
+			defaultHierarchy: LocalDateTable_73c368da-3529-4018-9972-6b2e630a85c6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: efe85b02-d68e-455b-b78a-ee3e830e1ae6
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: d5831ec8-da4b-47ff-bf8d-f30fe2f235a0
+			defaultHierarchy: LocalDateTable_8eded4e5-690b-44e7-8bbe-be5c320f86d5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_REGION = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_REGION_Table = MASTER_DATA_Schema{[Name="DIM_REGION",Kind="Table"]}[Data]
+				in
+				    DIM_REGION_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

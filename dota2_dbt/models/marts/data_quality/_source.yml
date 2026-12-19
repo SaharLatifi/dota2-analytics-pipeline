@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: dbt_metadata
+    description: Tables written by dbt hooks, not built as dbt models.
+    database: "{{ var('dq_database') }}"
+    schema: "{{ var('dq_schema') }}"
+    tables:
+      - name: "{{ var('dq_test_result_table') }}"
+        description: >
+          One row per dbt test per build, appended by the on-run-end hook
+          (log_test_results). Full history of all runs.
+
+     

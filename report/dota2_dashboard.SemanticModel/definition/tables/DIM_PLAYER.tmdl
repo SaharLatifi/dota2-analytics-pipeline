@@ -1,0 +1,162 @@
+table DIM_PLAYER
+	lineageTag: f528b184-2d2a-4d94-94cc-b00ebe2d5bc4
+
+	column PLAYER_ID
+		dataType: string
+		lineageTag: c6069bf2-b8a2-4064-b290-d25dae5d8497
+		summarizeBy: none
+		sourceColumn: PLAYER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACCOUNT_ID
+		dataType: double
+		lineageTag: 768a5041-3204-4652-9755-624b3ac8fde8
+		summarizeBy: count
+		sourceColumn: ACCOUNT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IS_ANONYMOUS
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 96ca08c6-0ba4-4c8c-ac50-fc11db501799
+		summarizeBy: none
+		sourceColumn: IS_ANONYMOUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column FIRST_SEEN_DATE
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 5ecdfbbb-1c6a-4ad5-9cd4-c7e7bda870be
+		summarizeBy: none
+		sourceColumn: FIRST_SEEN_DATE
+
+		variation Variation
+			isDefault
+			relationship: 82288106-49a7-4bef-84c1-4593640bc992
+			defaultHierarchy: LocalDateTable_7692f6b1-c3ed-40ad-8880-e44a67a9e19d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column FIRST_SEEN_WEEK
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c5a269c3-4256-410c-8c23-1630f40556cc
+		summarizeBy: none
+		sourceColumn: FIRST_SEEN_WEEK
+
+		variation Variation
+			isDefault
+			relationship: 96422773-2771-44da-a707-734941af1f8c
+			defaultHierarchy: LocalDateTable_b66f931a-d45d-4937-b467-f27a3daf6f90.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LAST_SEEN_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ffcd27d3-38e7-4038-9435-30eaa344d645
+		summarizeBy: none
+		sourceColumn: LAST_SEEN_DATE
+
+		variation Variation
+			isDefault
+			relationship: 43b13634-6f57-4e84-8b9f-e71aed8ee8f7
+			defaultHierarchy: LocalDateTable_29c67cc4-bbb0-482d-87e3-2cf55e9c00d4.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MOST_PLAYED_HERO
+		dataType: string
+		lineageTag: 08f13821-7c37-490e-a8e0-c95c3c0b1ec9
+		summarizeBy: none
+		sourceColumn: MOST_PLAYED_HERO
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 932fb58f-eea5-4be9-acd9-e53926ee43d4
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 83a717b9-4ced-4e8e-b682-473f198241db
+			defaultHierarchy: LocalDateTable_9ae16e92-d97a-4673-8d85-1a0e905e4aab.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a70a1568-d63b-40b6-af4b-19db90447661
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 68c0945d-6df7-4685-86dc-e78339e504a5
+			defaultHierarchy: LocalDateTable_df61a715-08df-4181-9d2a-3e9c7a6d8ac0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column _appearance_bucket = ```
+			
+			    VAR _player_appearances = [_appearances]
+			    VAR _buckets = ALL(_helper_number_of_matches_Per_player_bucket)
+			
+			    VAR _matching_buckets = 
+			            FILTER
+			                (   _buckets,
+			                    NOT ISBLANK(_player_appearances) &&
+			                    _player_appearances >= _helper_number_of_matches_Per_player_bucket[min_matches] && 
+			                    _player_appearances <= _helper_number_of_matches_Per_player_bucket[max_matches]
+			                )    
+			    RETURN MAXX(_matching_buckets,_helper_number_of_matches_Per_player_bucket[bucket])
+			```
+		lineageTag: 01d0eb87-918b-4025-9090-0dc5d617c4b0
+		summarizeBy: none
+		sortByColumn: _bucket_sort_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column _bucket_sort_order = ```
+			LOOKUPVALUE(_helper_number_of_matches_Per_player_bucket[sort_order],_helper_number_of_matches_Per_player_bucket[bucket],[_appearances_bucket])
+			    
+			```
+		lineageTag: 9d3f3798-9cfc-4877-8c07-603071bc54ec
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_PLAYER = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_PLAYER_Table = MASTER_DATA_Schema{[Name="DIM_PLAYER",Kind="Table"]}[Data]
+				in
+				    DIM_PLAYER_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

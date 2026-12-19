@@ -1,0 +1,50 @@
+table _engagement_metrics
+	lineageTag: af80e546-da51-4947-a5b5-184afbaa4aac
+
+	column _engagement_metrics
+		lineageTag: bb229d22-cdbb-4d61-afaa-ff260d90b0e0
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: '_engagement_metrics Order'
+
+		relatedColumnDetails
+			groupByColumn: '_engagement_metrics Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_engagement_metrics Fields'
+		isHidden
+		lineageTag: e79afab3-64d6-493b-b44f-2fde76a2b856
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: '_engagement_metrics Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_engagement_metrics Order'
+		isHidden
+		formatString: 0
+		lineageTag: 439ded68-6539-4a29-b207-2fd588d460ea
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _engagement_metrics = calculated
+		mode: import
+		source =
+				{
+				    ("Active players", NAMEOF('_measures'[_active_players]), 0),
+				    ("Stickness", NAMEOF('_measures'[_stickness]), 1),
+				    ("Total matches", NAMEOF('_measures'[_total_matches]), 2),
+				    ("AVG matches per player", NAMEOF('_measures'[_avg_matches_per_player]), 3)
+				}
+
+	annotation PBI_Id = d51e29b52da4446db648a83f7b164900
+

@@ -1,0 +1,405 @@
+table FCT_MATCH_PLAYER
+	lineageTag: 0c144cb3-33f0-49f3-9781-cb450f43edaa
+
+	column MATCH_PLAYER_ID
+		dataType: string
+		lineageTag: eefafb33-f039-4c63-add6-904b40893eae
+		summarizeBy: none
+		sourceColumn: MATCH_PLAYER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MATCH_ID
+		dataType: string
+		lineageTag: e465ab03-a5de-4bde-b33a-30ee33fe31a7
+		summarizeBy: none
+		sourceColumn: MATCH_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column STAGING_MATCH_PLAYER_ID
+		dataType: string
+		lineageTag: b7a86df0-8ec7-4a66-b5f7-78d6d78eedb0
+		summarizeBy: none
+		sourceColumn: STAGING_MATCH_PLAYER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PLAYER_ID
+		dataType: string
+		lineageTag: cd33767a-5d53-4097-86b8-d6e95a97ad91
+		summarizeBy: none
+		sourceColumn: PLAYER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RANK_BRACKET_ID
+		dataType: double
+		lineageTag: 740f1e17-cd03-4050-94ca-88c95eb2a5e1
+		summarizeBy: none
+		sourceColumn: RANK_BRACKET_ID
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RANK_STAR
+		dataType: double
+		lineageTag: a283ea51-254d-46b1-8abb-3ae9e23e7feb
+		summarizeBy: none
+		sourceColumn: RANK_STAR
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PLAYER_SLOT
+		dataType: double
+		lineageTag: ac599dda-ad76-4c5b-a74b-2619e54c982f
+		summarizeBy: none
+		sourceColumn: PLAYER_SLOT
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HERO_ID
+		dataType: string
+		lineageTag: 3514c376-fcea-4fab-9e92-308242f0426f
+		summarizeBy: none
+		sourceColumn: HERO_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column KILLS
+		dataType: double
+		lineageTag: 9df7bbc9-3d56-47df-90d6-86a33c3cc7fe
+		summarizeBy: none
+		sourceColumn: KILLS
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DEATHS
+		dataType: double
+		lineageTag: 3deb37a3-c819-4b14-9d37-76a4b8fb1558
+		summarizeBy: none
+		sourceColumn: DEATHS
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ASSISTS
+		dataType: double
+		lineageTag: 92ecc591-60c1-4878-bba5-8a7be128c9ef
+		summarizeBy: none
+		sourceColumn: ASSISTS
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column KDA
+		dataType: double
+		lineageTag: cbd4dc33-5d98-477a-8360-9377b626b8c4
+		summarizeBy: none
+		sourceColumn: KDA
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column GOLD_PER_MIN
+		dataType: double
+		lineageTag: 25dd2c39-42bc-4a8d-b063-fe71078617cc
+		summarizeBy: none
+		sourceColumn: GOLD_PER_MIN
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column XP_PER_MIN
+		dataType: double
+		lineageTag: 99b30fa5-f06f-4e60-8fb1-2785093e0b4e
+		summarizeBy: none
+		sourceColumn: XP_PER_MIN
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LEVEL
+		dataType: double
+		lineageTag: 3d60b80b-8021-4b74-b435-5242eeee648a
+		summarizeBy: none
+		sourceColumn: LEVEL
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NET_WORTH
+		dataType: double
+		lineageTag: 3de50f5b-e4bd-47c6-8a08-d3f3dcd342d2
+		summarizeBy: none
+		sourceColumn: NET_WORTH
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LAST_HITS
+		dataType: double
+		lineageTag: 336f2a4b-333c-489c-878d-0b5a1ac04ab1
+		summarizeBy: none
+		sourceColumn: LAST_HITS
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DENIES
+		dataType: double
+		lineageTag: 8315b641-104e-4d15-8ad0-520855dd0322
+		summarizeBy: none
+		sourceColumn: DENIES
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HERO_DAMAGE
+		dataType: double
+		lineageTag: a2688a27-9191-4566-a9df-ffb98b72ebb0
+		summarizeBy: none
+		sourceColumn: HERO_DAMAGE
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOWER_DAMAGE
+		dataType: double
+		lineageTag: cde0d32c-a9d7-4e1d-9052-75650c5b8982
+		summarizeBy: none
+		sourceColumn: TOWER_DAMAGE
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TEAMFIGHT_PARTICIPATION
+		dataType: double
+		lineageTag: aa3805f6-2cd8-4f10-bcdd-b9f426ff5bfa
+		summarizeBy: none
+		sourceColumn: TEAMFIGHT_PARTICIPATION
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOWERS_KILLED
+		dataType: double
+		lineageTag: 037a9682-b9cb-410c-af17-3cb49d1433db
+		summarizeBy: none
+		sourceColumn: TOWERS_KILLED
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ROSHANS_KILLED
+		dataType: double
+		lineageTag: a1fa0d52-3a1a-4922-a744-72ec4fb0ca21
+		summarizeBy: none
+		sourceColumn: ROSHANS_KILLED
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LANE
+		dataType: double
+		lineageTag: 8c180878-2115-44dc-a45e-84f63823ee7d
+		summarizeBy: none
+		sourceColumn: LANE
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LANE_ROLE
+		dataType: double
+		lineageTag: b037493e-702d-4602-8fa5-245b366b2303
+		summarizeBy: none
+		sourceColumn: LANE_ROLE
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LANE_EFFICIENCY
+		dataType: double
+		lineageTag: 767d7a8f-df96-4bbb-aa7c-f5d7ef05a543
+		summarizeBy: none
+		sourceColumn: LANE_EFFICIENCY
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ACTIONS_PER_MIN
+		dataType: double
+		lineageTag: 90db7fa3-d7de-4f06-a11b-d2a5cccc5286
+		summarizeBy: none
+		sourceColumn: ACTIONS_PER_MIN
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DLT_LOAD_ID
+		dataType: string
+		lineageTag: 0ef07788-3e47-429a-afb9-968f7c99cdaf
+		summarizeBy: none
+		sourceColumn: DLT_LOAD_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DLT_ROW_ID
+		dataType: string
+		lineageTag: f2c945cb-cd27-4c59-a703-af5e20283e25
+		summarizeBy: none
+		sourceColumn: DLT_ROW_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6f48aa8c-a2ab-4122-91b0-12d8e1ecfe82
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: ffdc7836-42ec-4eab-bbed-4ed9ce36d534
+			defaultHierarchy: LocalDateTable_91937a78-21ee-43c0-ab20-7762298acce1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5f783ac0-1d0b-454f-9f92-c6706cf21830
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 65f9c412-c669-4389-80af-177d3a1fc6d7
+			defaultHierarchy: LocalDateTable_fd664a87-0e6d-4c67-b081-b523280d6a13.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column IS_WINNER
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d5a8e7c0-d322-4a99-972a-7840d63ea2fd
+		summarizeBy: none
+		sourceColumn: IS_WINNER
+
+		annotation SummarizationSetBy = Automatic
+
+	column SIDE_ID
+		dataType: double
+		lineageTag: 5ef2477f-955f-4c60-8176-42d418e5d3ae
+		summarizeBy: none
+		sourceColumn: SIDE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column REGION_ID
+		dataType: string
+		lineageTag: ba31f72a-986a-4ed2-8086-8918320e62ea
+		summarizeBy: none
+		sourceColumn: REGION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOBBY_TYPE_ID
+		dataType: string
+		lineageTag: a6a09021-39c0-4c8e-9db2-f5f9fb142696
+		summarizeBy: none
+		sourceColumn: LOBBY_TYPE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column GAME_MODE_ID
+		dataType: string
+		lineageTag: 26cf6f42-ef41-44ce-8fcf-55f002b5d055
+		summarizeBy: none
+		sourceColumn: GAME_MODE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MATCH_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a56caa40-5fee-4787-a60f-73039ea632a8
+		summarizeBy: none
+		sourceColumn: MATCH_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PATCH
+		dataType: double
+		lineageTag: b8a91f74-7d90-4940-8ae1-14ebe50ac4ea
+		summarizeBy: none
+		sourceColumn: PATCH
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DURATION_MIN
+		dataType: double
+		lineageTag: e78f8545-ca2e-4d40-9623-d95ef988b363
+		summarizeBy: sum
+		sourceColumn: DURATION_MIN
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IS_ZERO_DURATION
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c3298968-d03e-45f2-a65e-db607323d764
+		summarizeBy: none
+		sourceColumn: IS_ZERO_DURATION
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FCT_MATCH_PLAYER = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MATCHES_Schema = DOTA2_MART_Database{[Name="MATCHES",Kind="Schema"]}[Data],
+				    FCT_MATCH_PLAYER_Table = MATCHES_Schema{[Name="FCT_MATCH_PLAYER",Kind="Table"]}[Data]
+				in
+				    FCT_MATCH_PLAYER_Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

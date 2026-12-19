@@ -1,0 +1,70 @@
+table DQ_DUPLICATE_BY_SOURCE
+	lineageTag: a831ce2f-3a5b-4778-8b4f-fa22bb73877e
+
+	column SOURCE_TABLE
+		dataType: string
+		lineageTag: 932f03ed-c1d0-4655-bde0-c4c7b58b70af
+		summarizeBy: none
+		sourceColumn: SOURCE_TABLE
+
+		annotation SummarizationSetBy = Automatic
+
+	column KEY_COLUMNS
+		dataType: string
+		lineageTag: ccbb128f-b3ac-48b4-aebe-d1109717c7af
+		summarizeBy: none
+		sourceColumn: KEY_COLUMNS
+
+		annotation SummarizationSetBy = Automatic
+
+	column RAW_ROWS
+		dataType: double
+		lineageTag: 2b08e89a-edcc-4ef6-bf2a-abe5a74d31fd
+		summarizeBy: sum
+		sourceColumn: RAW_ROWS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DISTINCT_KEYS
+		dataType: double
+		lineageTag: b5e27f3e-3afd-4a89-b507-3e3f1c895b6e
+		summarizeBy: sum
+		sourceColumn: DISTINCT_KEYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DUPLICATE_ROWS
+		dataType: double
+		lineageTag: 57c39f9f-19e5-4fbe-a85f-8a6041321bbc
+		summarizeBy: sum
+		sourceColumn: DUPLICATE_ROWS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column KEYS_WITH_DUPLICATES
+		dataType: double
+		lineageTag: 8100ccb0-d3b8-4ff5-8c39-d11bb58fbc2f
+		summarizeBy: sum
+		sourceColumn: KEYS_WITH_DUPLICATES
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition DQ_DUPLICATE_BY_SOURCE = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    DATA_QUALITY_Schema = DOTA2_MART_Database{[Name="DATA_QUALITY",Kind="Schema"]}[Data],
+				    DQ_DUPLICATE_BY_SOURCE_Table = DATA_QUALITY_Schema{[Name="DQ_DUPLICATE_BY_SOURCE",Kind="Table"]}[Data]
+				in
+				    DQ_DUPLICATE_BY_SOURCE_Table
+

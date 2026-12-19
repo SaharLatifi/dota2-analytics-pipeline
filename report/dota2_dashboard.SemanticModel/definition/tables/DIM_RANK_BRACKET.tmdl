@@ -1,0 +1,72 @@
+table DIM_RANK_BRACKET
+	lineageTag: 756ecf56-a38e-43d3-9b03-c4c548165e51
+
+	column RANK_BRACKET_ID
+		dataType: string
+		lineageTag: 908ec328-64b7-48c6-a159-f237d045ac30
+		summarizeBy: none
+		sourceColumn: RANK_BRACKET_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE_RANK_BRACKET_ID
+		dataType: double
+		lineageTag: 7f4f34d0-e0b7-40f2-98c7-00c78fa2afd8
+		summarizeBy: none
+		sourceColumn: SOURCE_RANK_BRACKET_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RANK_BRACKET_NAME
+		dataType: string
+		lineageTag: 5e0c8a2c-ac0c-438a-9c71-c7876db07a1a
+		summarizeBy: none
+		sourceColumn: RANK_BRACKET_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 331e752f-af99-42b6-9488-a773f9884508
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 2d6b6c68-5e5b-4a58-89e8-1062bf93070d
+			defaultHierarchy: LocalDateTable_761dc90c-cd67-4738-9055-cef9bf61095b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 405ea6b6-17ec-4f81-8d76-a9d6b266ba9a
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: c185d7ea-a96a-449e-a2fe-bd5b0752809c
+			defaultHierarchy: LocalDateTable_fccad67a-4965-40a3-a513-a2bea3fc9782.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_RANK_BRACKET = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_RANK_BRACKET_Table = MASTER_DATA_Schema{[Name="DIM_RANK_BRACKET",Kind="Table"]}[Data]
+				in
+				    DIM_RANK_BRACKET_Table
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

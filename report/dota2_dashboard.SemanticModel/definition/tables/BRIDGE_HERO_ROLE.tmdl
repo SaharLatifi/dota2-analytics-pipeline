@@ -1,0 +1,133 @@
+table BRIDGE_HERO_ROLE
+	lineageTag: 8dc284ee-c869-44ed-83af-3a27cb86895b
+
+	column HERO_ROLE_ID
+		dataType: string
+		lineageTag: 6ad4d4c5-0459-4ec1-966d-57206d127867
+		summarizeBy: none
+		sourceColumn: HERO_ROLE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column HERO_ID
+		dataType: string
+		lineageTag: 01de07c8-784f-40c8-b3ae-8c8126af890b
+		summarizeBy: none
+		sourceColumn: HERO_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ROLE_ID
+		dataType: string
+		lineageTag: c9cd8c43-adf5-4bfd-80c1-84775634d4fc
+		summarizeBy: none
+		sourceColumn: ROLE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE_HERO_ID
+		dataType: double
+		lineageTag: 9a7a7a29-ea8b-4dc8-bc03-13b5b7efc845
+		summarizeBy: none
+		sourceColumn: SOURCE_HERO_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ROLE_NAME
+		dataType: string
+		lineageTag: 751ce317-e42f-4a70-bc34-d7d1f93dfed8
+		summarizeBy: none
+		sourceColumn: ROLE_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column IS_DELETED
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6651fa30-d786-487e-ad51-3adc4a29f1b3
+		summarizeBy: none
+		sourceColumn: IS_DELETED
+
+		annotation SummarizationSetBy = Automatic
+
+	column DBT_SCD_ID
+		dataType: string
+		lineageTag: 9e049a12-542b-41de-93ad-5f03ee26e3ae
+		summarizeBy: none
+		sourceColumn: DBT_SCD_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DBT_VALID_FROM
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d668635d-68ca-4252-8e92-902899939538
+		summarizeBy: none
+		sourceColumn: DBT_VALID_FROM
+
+		variation Variation
+			isDefault
+			relationship: 6e9f27f5-b182-4845-b103-620aab594d73
+			defaultHierarchy: LocalDateTable_0405dc3e-2c2b-46ff-ba34-8f88f35957ba.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column DBT_VALID_TO
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 095280d3-6fd0-44a2-bdcd-d8888203297a
+		summarizeBy: none
+		sourceColumn: DBT_VALID_TO
+
+		variation Variation
+			isDefault
+			relationship: 0fd59f23-a23b-4570-8978-bbd6f7930aa9
+			defaultHierarchy: LocalDateTable_f8ab77e5-e6cb-4d8f-8325-8abce9a243f1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 216d09e5-a9df-4de0-8133-5ebbe3030fd3
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		variation Variation
+			isDefault
+			relationship: 2ad05848-bbf9-4811-8c71-450160b80a74
+			defaultHierarchy: LocalDateTable_9b32601c-3b16-4f20-b2a9-8eccba599833.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d2888ab8-ab9a-4717-9c35-09e2753690f7
+		summarizeBy: none
+		sourceColumn: UPDATED_AT
+
+		variation Variation
+			isDefault
+			relationship: a5e7113d-4fcf-4a90-a096-923e285e0bcd
+			defaultHierarchy: LocalDateTable_9530002b-6693-482f-9976-5fa5e070ebc6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BRIDGE_HERO_ROLE = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    BRIDGE_HERO_ROLE_Table = MASTER_DATA_Schema{[Name="BRIDGE_HERO_ROLE",Kind="Table"]}[Data]
+				in
+				    BRIDGE_HERO_ROLE_Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

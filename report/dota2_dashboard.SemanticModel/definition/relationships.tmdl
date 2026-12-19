@@ -1,0 +1,303 @@
+relationship 17297e2a-d0c5-4989-a5ea-9aac2c696e6e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_GAME_MODE.CREATED_AT
+	toColumn: LocalDateTable_f84988b5-f8bc-434c-add8-bef58c45bf31.Date
+
+relationship 283336bd-6e5b-41ff-87ac-7d7791f4aa4a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_GAME_MODE.UPDATED_AT
+	toColumn: LocalDateTable_a72ae400-4e4b-4d21-bd92-566af5e77a42.Date
+
+relationship 1717c97d-23c1-43de-a49c-b53dd4312b40
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_HERO.DBT_VALID_FROM
+	toColumn: LocalDateTable_c9501bc8-f2d6-4ff9-97f1-dbcce1a8e543.Date
+
+relationship 72f87152-6ca7-4b18-9ebc-019db3fa99ff
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_HERO.DBT_VALID_TO
+	toColumn: LocalDateTable_afb83a31-ab51-4f31-9e26-6066352ff2f9.Date
+
+relationship 7fd7b38d-e6df-44b8-b9a3-95bb4ed47243
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_HERO.CREATED_AT
+	toColumn: LocalDateTable_209315c3-0b2f-4f7b-b6ad-58406428fb93.Date
+
+relationship 9cf33a3a-3c2b-4430-a5d5-945427b54682
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_HERO.UPDATED_AT
+	toColumn: LocalDateTable_c80d1122-ccc1-480d-8de5-32dd2994e63e.Date
+
+relationship 08647502-0ce0-442a-adde-586d1ee8ae7c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ITEM.DBT_VALID_FROM
+	toColumn: LocalDateTable_49989317-dbbc-47d5-88d6-079bdfeabaec.Date
+
+relationship e88f16d4-c05b-44c0-a85a-485d79d8c3f5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ITEM.DBT_VALID_TO
+	toColumn: LocalDateTable_d5a97252-2f0d-47f0-9005-53094333ffb6.Date
+
+relationship 10f541ef-fbc6-458f-804f-907db17421c7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ITEM.CREATED_AT
+	toColumn: LocalDateTable_e0b69524-578a-40c4-be2c-645ed662832c.Date
+
+relationship 91695113-fcef-4e03-8498-93736d2a4b99
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ITEM.UPDATED_AT
+	toColumn: LocalDateTable_2ca7253a-67d2-4169-87af-74e7522d0033.Date
+
+relationship 61a7acd2-6b71-4116-ac6f-8c57ff5f597f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_LOBBY_TYPE.CREATED_AT
+	toColumn: LocalDateTable_6cac9868-1c93-41fa-a5b1-dc5b20639ec1.Date
+
+relationship 62adc59e-8b15-4aad-a3e9-db6e086b08d1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_LOBBY_TYPE.UPDATED_AT
+	toColumn: LocalDateTable_be853e7f-16d6-4de6-a782-8b862889efa5.Date
+
+relationship 82288106-49a7-4bef-84c1-4593640bc992
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_PLAYER.FIRST_SEEN_DATE
+	toColumn: LocalDateTable_7692f6b1-c3ed-40ad-8880-e44a67a9e19d.Date
+
+relationship 96422773-2771-44da-a707-734941af1f8c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_PLAYER.FIRST_SEEN_WEEK
+	toColumn: LocalDateTable_b66f931a-d45d-4937-b467-f27a3daf6f90.Date
+
+relationship 43b13634-6f57-4e84-8b9f-e71aed8ee8f7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_PLAYER.LAST_SEEN_DATE
+	toColumn: LocalDateTable_29c67cc4-bbb0-482d-87e3-2cf55e9c00d4.Date
+
+relationship 83a717b9-4ced-4e8e-b682-473f198241db
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_PLAYER.CREATED_AT
+	toColumn: LocalDateTable_9ae16e92-d97a-4673-8d85-1a0e905e4aab.Date
+
+relationship 68c0945d-6df7-4685-86dc-e78339e504a5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_PLAYER.UPDATED_AT
+	toColumn: LocalDateTable_df61a715-08df-4181-9d2a-3e9c7a6d8ac0.Date
+
+relationship 2d6b6c68-5e5b-4a58-89e8-1062bf93070d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_RANK_BRACKET.CREATED_AT
+	toColumn: LocalDateTable_761dc90c-cd67-4738-9055-cef9bf61095b.Date
+
+relationship c185d7ea-a96a-449e-a2fe-bd5b0752809c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_RANK_BRACKET.UPDATED_AT
+	toColumn: LocalDateTable_fccad67a-4965-40a3-a513-a2bea3fc9782.Date
+
+relationship 28b44d8c-5884-4649-90f3-d168b448df46
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_REGION.CREATED_AT
+	toColumn: LocalDateTable_73c368da-3529-4018-9972-6b2e630a85c6.Date
+
+relationship d5831ec8-da4b-47ff-bf8d-f30fe2f235a0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_REGION.UPDATED_AT
+	toColumn: LocalDateTable_8eded4e5-690b-44e7-8bbe-be5c320f86d5.Date
+
+relationship 8e7f2168-85aa-42d8-b37f-1fb05d3d314e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ROLE.CREATED_AT
+	toColumn: LocalDateTable_255e6bf3-0475-41db-ac11-85c989784d89.Date
+
+relationship 01a7a52c-f1c2-4e16-8b0a-7865981ee162
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ROLE.UPDATED_AT
+	toColumn: LocalDateTable_1be7550d-21c4-4b12-89c4-704bcec46410.Date
+
+relationship 6e9f27f5-b182-4845-b103-620aab594d73
+	joinOnDateBehavior: datePartOnly
+	fromColumn: BRIDGE_HERO_ROLE.DBT_VALID_FROM
+	toColumn: LocalDateTable_0405dc3e-2c2b-46ff-ba34-8f88f35957ba.Date
+
+relationship 0fd59f23-a23b-4570-8978-bbd6f7930aa9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: BRIDGE_HERO_ROLE.DBT_VALID_TO
+	toColumn: LocalDateTable_f8ab77e5-e6cb-4d8f-8325-8abce9a243f1.Date
+
+relationship 2ad05848-bbf9-4811-8c71-450160b80a74
+	joinOnDateBehavior: datePartOnly
+	fromColumn: BRIDGE_HERO_ROLE.CREATED_AT
+	toColumn: LocalDateTable_9b32601c-3b16-4f20-b2a9-8eccba599833.Date
+
+relationship a5e7113d-4fcf-4a90-a096-923e285e0bcd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: BRIDGE_HERO_ROLE.UPDATED_AT
+	toColumn: LocalDateTable_9530002b-6693-482f-9976-5fa5e070ebc6.Date
+
+relationship AutoDetected_94b97523-dd72-44b7-b0ea-7262f8a69fd5
+	fromColumn: BRIDGE_HERO_ROLE.HERO_ID
+	toColumn: DIM_HERO.HERO_ID
+
+relationship AutoDetected_9316c8d9-1154-4591-9899-3960820e3220
+	fromColumn: BRIDGE_HERO_ROLE.ROLE_ID
+	toColumn: DIM_ROLE.ROLE_ID
+
+relationship bd6aca7f-8b1d-448b-bc31-a77d4a195927
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_MATCH.CREATED_AT
+	toColumn: LocalDateTable_bc5f6078-4e72-4ffd-bbe5-1ca9445c93c9.Date
+
+relationship 3d40d25b-4c55-414c-b7e6-1d0250ec1111
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_MATCH.UPDATED_AT
+	toColumn: LocalDateTable_a1b89d9f-ca2e-4309-8986-d3dcbdbba672.Date
+
+relationship ffdc7836-42ec-4eab-bbed-4ed9ce36d534
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_MATCH_PLAYER.CREATED_AT
+	toColumn: LocalDateTable_91937a78-21ee-43c0-ab20-7762298acce1.Date
+
+relationship 65f9c412-c669-4389-80af-177d3a1fc6d7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_MATCH_PLAYER.UPDATED_AT
+	toColumn: LocalDateTable_fd664a87-0e6d-4c67-b081-b523280d6a13.Date
+
+relationship AutoDetected_505d5df4-e962-4911-97df-40aa6336aceb
+	fromColumn: FCT_MATCH_PLAYER.HERO_ID
+	toColumn: DIM_HERO.HERO_ID
+
+relationship AutoDetected_63d10127-4163-4eb7-9450-5b7a35b507a2
+	fromColumn: FCT_MATCH.LOBBY_TYPE_ID
+	toColumn: DIM_LOBBY_TYPE.LOBBY_TYPE_ID
+
+relationship AutoDetected_4d7f3ea1-948e-47d0-9cbd-be9d5ab79115
+	fromColumn: FCT_MATCH.REGION_ID
+	toColumn: DIM_REGION.REGION_ID
+
+relationship 95865610-8c31-3818-8bab-6dafb8de5a19
+	fromColumn: FCT_MATCH_PLAYER.PLAYER_ID
+	toColumn: DIM_PLAYER.PLAYER_ID
+
+relationship 46ce1a24-32f2-9c11-1947-b127e37b745f
+	fromColumn: FCT_MATCH.GAME_MODE_ID
+	toColumn: DIM_GAME_MODE.GAME_MODE_ID
+
+relationship 12e5160e-f1f2-558e-b3f4-59dc3a27d5b2
+	fromColumn: FCT_MATCH.MATCH_DATE
+	toColumn: DIM_DATES.DATE_DAY
+
+relationship b8f5678b-f3ba-4620-94e1-c83eb5fd7bb3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_SIDE.CREATED_AT
+	toColumn: LocalDateTable_b1e196bd-f5d3-4c1b-8fb2-064c9399ebb7.Date
+
+relationship 5567d76d-7b6e-4720-bff1-db6282027e31
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_SIDE.UPDATED_AT
+	toColumn: LocalDateTable_9f28e0ca-7b25-4035-b63d-0c4f0e1fbb9b.Date
+
+relationship 95b10fc4-7668-4ed0-a4bc-3b86a59b3722
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_MATCH_SIDE_PERFORMANCE.MATCH_DATE
+	toColumn: LocalDateTable_055accd0-0433-401f-b60d-873d0f3ea9a4.Date
+
+relationship 39d3f604-69c3-43e4-bfa7-dbc67761b1c0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_MATCH_SIDE_PERFORMANCE.CREATED_AT
+	toColumn: LocalDateTable_1a0d27bb-6478-4fae-9a1e-d7d844d8c630.Date
+
+relationship 78f99fd2-a544-48e1-bf50-a68896c31587
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_MATCH_SIDE_PERFORMANCE.UPDATED_AT
+	toColumn: LocalDateTable_843d6bb6-5745-4916-ae77-977b7657305c.Date
+
+relationship AutoDetected_3b874fb0-68cc-453b-b616-332cba12ecbc
+	fromColumn: FCT_MATCH_SIDE_PERFORMANCE.GAME_MODE_ID
+	toColumn: DIM_GAME_MODE.GAME_MODE_ID
+
+relationship AutoDetected_8cb1845e-0b73-442f-9f7d-9e28a0b8f1aa
+	fromColumn: FCT_MATCH_SIDE_PERFORMANCE.LOBBY_TYPE_ID
+	toColumn: DIM_LOBBY_TYPE.LOBBY_TYPE_ID
+
+relationship AutoDetected_1cb4c7dd-4210-4587-a603-789d0f39850b
+	fromColumn: FCT_MATCH_SIDE_PERFORMANCE.REGION_ID
+	toColumn: DIM_REGION.REGION_ID
+
+relationship AutoDetected_3f0b9f6f-50d0-4b64-bf05-76a1154d5d30
+	fromColumn: FCT_MATCH_SIDE_PERFORMANCE.SIDE_ID
+	toColumn: DIM_SIDE.SIDE_ID
+
+relationship AutoDetected_2c9396ea-d920-49ad-adad-fa3fcfc05134
+	fromColumn: FCT_MATCH_PLAYER.GAME_MODE_ID
+	toColumn: DIM_GAME_MODE.GAME_MODE_ID
+
+relationship AutoDetected_5858e093-520d-431e-b371-824280aaacfc
+	fromColumn: FCT_MATCH_PLAYER.LOBBY_TYPE_ID
+	toColumn: DIM_LOBBY_TYPE.LOBBY_TYPE_ID
+
+relationship AutoDetected_be0db6da-7168-4f2b-8650-9a8003cf13e0
+	fromColumn: FCT_MATCH_PLAYER.REGION_ID
+	toColumn: DIM_REGION.REGION_ID
+
+relationship AutoDetected_a271c155-3c0d-498b-ab6a-5cb7264cc0e6
+	fromColumn: FCT_MATCH_PLAYER.SIDE_ID
+	toColumn: DIM_SIDE.SIDE_ID
+
+relationship 9eb97138-2138-f483-7ca1-b68af391e53a
+	fromColumn: FCT_MATCH_PLAYER.MATCH_DATE
+	toColumn: DIM_DATES.DATE_DAY
+
+relationship 1ef9e665-26ee-4963-af88-ee9906259fa7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_PLAYER_ACTIVITY_STREAK.STREAK_END_DATE
+	toColumn: LocalDateTable_c57b6352-28a7-425f-8cf1-669591990a54.Date
+
+relationship 2afdeaa1-7d59-435a-8e7b-318e09e5468c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_PLAYER_ACTIVITY_STREAK.CREATED_AT
+	toColumn: LocalDateTable_8272f321-0fe3-47ec-a941-b0bf7df0bcb0.Date
+
+relationship 9db9874b-28b6-41d0-82e6-3e4f1b2acffd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_PLAYER_ACTIVITY_STREAK.UPDATED_AT
+	toColumn: LocalDateTable_6d6af11d-f002-4b60-9b9b-497cf08b69ae.Date
+
+relationship AutoDetected_19355100-8825-47db-b1e1-20616dc31e16
+	fromColumn: FCT_PLAYER_ACTIVITY_STREAK.PLAYER_ID
+	toColumn: DIM_PLAYER.PLAYER_ID
+
+relationship 37a83530-4d95-111e-1637-0c9efc638cbb
+	fromColumn: FCT_PLAYER_ACTIVITY_STREAK.STREAK_START_DATE
+	toColumn: DIM_DATES.DATE_DAY
+
+relationship 2e94ba30-a04c-53b4-7ab4-55b6c44754e1
+	fromColumn: FCT_MATCH.WINNER_SIDE_ID
+	toColumn: DIM_SIDE.SIDE_ID
+
+relationship AutoDetected_3c7f8a86-0b0a-4216-b827-faa490c29e80
+	fromColumn: FCT_MATCH.DURATION_BUCKET
+	toColumn: _helper_duration_bucket_order.duration_bucket
+
+relationship 42ebb779-440a-cdd9-96cf-79232d8f1bfa
+	crossFilteringBehavior: bothDirections
+	fromColumn: DQ_DAILY_MATCH_VOLUME.MATCH_DATE
+	toColumn: DIM_DATES.DATE_DAY
+
+relationship a344f5b1-7190-4690-ae42-4e6c2dbefd50
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DQ_TEST_RESULTS.RUN_STARTED_AT
+	toColumn: LocalDateTable_70806593-b1e3-48c8-8aa2-30975f9da9b1.Date
+
+relationship 74763eb3-972d-4f9b-8dd7-21ac7dcbc870
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DQ_TEST_RESULTS.LOADED_AT
+	toColumn: LocalDateTable_eeab1762-1580-449d-86bb-b9989670a4f8.Date
+
+relationship 680b2033-2d34-4bc7-8ea0-935734e09ac3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DQ_DBT_TEST_RESULTS_LATEST.RUN_STARTED_AT
+	toColumn: LocalDateTable_c5438d63-3f14-4dea-a889-e5f9a6097ef2.Date
+
+relationship AutoDetected_f18fb9d7-b757-432e-94ed-e20a86264354
+	fromColumn: DQ_TEST_RESULTS.TEST_NAME
+	toColumn: DQ_DBT_TEST_RESULTS_LATEST.TEST_NAME
+

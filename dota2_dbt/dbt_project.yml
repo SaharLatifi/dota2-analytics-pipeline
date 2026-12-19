@@ -8,6 +8,9 @@ vars:
   # Used by dq_daily_match_volume to flag partial loads (e.g. the last ingestion day).
   # 0.5 = below 50% of a typical day. Tune it against the ratio column in that model.
   incomplete_day_threshold: 0.5
+  dq_database: DOTA2_MART
+  dq_schema: DATA_QUALITY
+  dq_test_result_table: dq_test_results
 
 seed-paths: ["seeds"]
 model-paths: ["models"]
@@ -15,6 +18,14 @@ macro-paths: ["macros"]
 clean-targets:
   - "target"
   - "dbt_packages"
+
+data_tests:
+  dota2_dbt:
+    # Save the failing rows of every test to a table in the 'test_failures'
+    # schema (one table per test, replaced on each run), so failures can be
+    # queried after the run instead of only showing in the run output.
+    +store_failures: true
+    +schema: test_failures
 
 seeds:
   # Builds seeds into 'staging_seed'
@@ -40,3 +51,6 @@ models:
         +schema: data_quality
 
 
+
+on-run-end:
+  - "{{ log_test_results(var('dq_database'), var('dq_schema'), var('dq_test_result_table')) }}"

@@ -1,0 +1,387 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 899.36163941536188,
+        "y": 117.77777353922511
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 900,
+            "y": 1508
+          },
+          "nodeIndex": "BRIDGE_HERO_ROLE",
+          "nodeLineageTag": "8dc284ee-c869-44ed-83af-3a27cb86895b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1424.6949727486933,
+            "y": 5
+          },
+          "nodeIndex": "DIM_DATES",
+          "nodeLineageTag": "bc4fb6cd-c34c-42ea-b59b-a1ec63f5b495",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 23
+        },
+        {
+          "location": {
+            "x": 761.69497274869309,
+            "y": 0
+          },
+          "nodeIndex": "DIM_GAME_MODE",
+          "nodeLineageTag": "c9d43b75-18b0-4ab1-b733-18728c7023a4",
+          "size": {
+            "height": 226,
+            "width": 234
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 477,
+            "y": 1508
+          },
+          "nodeIndex": "DIM_HERO",
+          "nodeLineageTag": "0fc8fcd8-434a-415c-ab5d-3e0f4cf97654",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 16
+        },
+        {
+          "location": {
+            "x": 2104.3616394153596,
+            "y": 1520.3333333333335
+          },
+          "nodeIndex": "DIM_ITEM",
+          "nodeLineageTag": "aecdbdc2-174f-4a48-bfc0-f90c80737975",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1087.0283060820266,
+            "y": 3.3333333333333321
+          },
+          "nodeIndex": "DIM_LOBBY_TYPE",
+          "nodeLineageTag": "5bac3c82-a172-4a1d-a5e7-fce6534e5a8b",
+          "size": {
+            "height": 229,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 2047.028306082027,
+            "y": 3.3333333333333321
+          },
+          "nodeIndex": "DIM_PLAYER",
+          "nodeLineageTag": "f528b184-2d2a-4d94-94cc-b00ebe2d5bc4",
+          "size": {
+            "height": 309.33333333333326,
+            "width": 234
+          },
+          "zIndex": 21
+        },
+        {
+          "location": {
+            "x": 1730.0283060820261,
+            "y": 1516
+          },
+          "nodeIndex": "DIM_RANK_BRACKET",
+          "nodeLineageTag": "756ecf56-a38e-43d3-9b03-c4c548165e51",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 444.66666666666663,
+            "y": 3.3333333333333339
+          },
+          "nodeIndex": "DIM_REGION",
+          "nodeLineageTag": "315f17f3-a601-4147-9fb1-d4e9af3b9ea8",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 1333.3333333333335,
+            "y": 1568.6666666666667
+          },
+          "nodeIndex": "DIM_ROLE",
+          "nodeLineageTag": "a81b0a7b-70f1-4b2a-a141-dfe65bc51a2b",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 11.666666666666671,
+            "y": 117.30494909510981
+          },
+          "nodeIndex": "FCT_MATCH",
+          "nodeLineageTag": "9c04b632-0ad1-4674-b26a-276868fb5b8a",
+          "size": {
+            "height": 556,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 11.666666666666671,
+            "y": 692.29660839421285
+          },
+          "nodeIndex": "FCT_MATCH_PLAYER",
+          "nodeLineageTag": "0c144cb3-33f0-49f3-9781-cb450f43edaa",
+          "size": {
+            "height": 1000,
+            "width": 237.33333333333348
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 2408.5555534362793,
+            "y": 1747.7777735392251
+          },
+          "nodeIndex": "_measures",
+          "nodeLineageTag": "1ddf6ba5-67b9-4ff7-8a20-b5c4648e15c1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 1753.3616394153596,
+            "y": 5
+          },
+          "nodeIndex": "DIM_SIDE",
+          "nodeLineageTag": "62ab62bb-33b2-4826-92d2-9073b5edabf7",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 13.333333333333414,
+            "y": 1706.6666666666665
+          },
+          "nodeIndex": "FCT_MATCH_SIDE_PERFORMANCE",
+          "nodeLineageTag": "9c58387c-d820-4ebd-80c1-a97935e165f2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 2117.3616394153605,
+            "y": 1877.3333333333335
+          },
+          "nodeIndex": "_engagement_metrics",
+          "nodeLineageTag": "af80e546-da51-4947-a5b5-184afbaa4aac",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 16.361639415360514,
+            "y": 2020.1111068725584
+          },
+          "nodeIndex": "FCT_PLAYER_ACTIVITY_STREAK",
+          "nodeLineageTag": "0a31d9a0-1e0b-48f2-9402-9586f48edbb1",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 2323.028306082027,
+            "y": 0
+          },
+          "nodeIndex": "_helper_duration_bucket_order",
+          "nodeLineageTag": "23458a82-15cb-4020-b74c-f41bc00896b1",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 2583.028306082027,
+            "y": 263.2222201029457
+          },
+          "nodeIndex": "_helper_number_of_matches_Per_player_bucket",
+          "nodeLineageTag": "d3cd7056-8c56-4713-a140-fa56c1457ea6",
+          "size": {
+            "height": 211.33333333333337,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 2363.0283060820275,
+            "y": 1515.5555534362791
+          },
+          "nodeIndex": "_retention_days",
+          "nodeLineageTag": "9cf32d69-3764-4204-be8d-c44bf5b7058d",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 2628.694972748694,
+            "y": 1512.2222201029458
+          },
+          "nodeIndex": "_retain_columns",
+          "nodeLineageTag": "e8bf0509-38ae-4525-bb13-940deba473b1",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 2664.361639415361,
+            "y": 1744.5555534362791
+          },
+          "nodeIndex": "_trend_metrics",
+          "nodeLineageTag": "9e68381b-5c4e-4abf-9ba6-4d5aa383c360",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 17.806041474280107,
+            "y": 2312.2222201029458
+          },
+          "nodeIndex": "DQ_DAILY_MATCH_VOLUME",
+          "nodeLineageTag": "09303743-2057-489a-9951-b796a67e7e82",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 22
+        },
+        {
+          "location": {
+            "x": 2936.6949727486945,
+            "y": 1144.1111100514729
+          },
+          "nodeIndex": "DQ_DUPLICATE_BY_SOURCE",
+          "nodeLineageTag": "a831ce2f-3a5b-4778-8b4f-fa22bb73877e",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3209.0283060820279,
+            "y": 1132.1111100514729
+          },
+          "nodeIndex": "DQ_COMPLETENESS",
+          "nodeLineageTag": "6d9315cf-db2c-4791-9040-05d99af6e5bc",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3481.3616394153614,
+            "y": 0
+          },
+          "nodeIndex": "DQ_TEST_RESULTS",
+          "nodeLineageTag": "3ad8b636-d975-445b-bd69-ca0eccae0b9f",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3753.6949727486949,
+            "y": 1108.1111100514729
+          },
+          "nodeIndex": "DQ_DBT_TEST_RESULTS_LATEST",
+          "nodeLineageTag": "e23ea808-7b09-40f7-a3c4-be8a2d85abb6",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 60,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [],
+      "name": "Layout 1",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

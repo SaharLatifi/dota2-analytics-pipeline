@@ -192,6 +192,13 @@ sources:
                     field: id
                   config:
                     where: "hero_id != 0"
+              # 0 = no hero picked. Allowed (mapped to the Unknown hero in
+              # fct_match_player), but flagged as a warning on every build.
+              - dbt_utils.accepted_range:
+                  arguments:
+                    min_value: 1
+                  config:
+                    severity: warn
           - name: is_radiant
             description: True if this player was on the Radiant team, false if Dire
             data_tests:

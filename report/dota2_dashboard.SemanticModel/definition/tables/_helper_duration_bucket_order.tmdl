@@ -1,0 +1,33 @@
+table _helper_duration_bucket_order
+	lineageTag: 23458a82-15cb-4020-b74c-f41bc00896b1
+
+	column duration_bucket
+		dataType: string
+		lineageTag: 4bcf1341-ad5f-4cfa-8de6-434f9c46eb6e
+		summarizeBy: none
+		sourceColumn: duration_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column order
+		dataType: int64
+		formatString: 0
+		lineageTag: f5a5e021-12d4-41c9-a8d2-eb0bee734188
+		summarizeBy: none
+		sourceColumn: order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _helper_duration_bucket_order = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("Jcm7EQAgCATRXi5VZg6UapDIGuzfX7ZvNgJjkW06KhRZAy7KA3tQit7Vvlzsvv5kLKcdmRs=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [duration_bucket = _t, order = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"duration_bucket", type text}, {"order", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

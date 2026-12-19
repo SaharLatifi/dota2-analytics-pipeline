@@ -1,0 +1,647 @@
+table _measures
+	lineageTag: 1ddf6ba5-67b9-4ff7-8a20-b5c4648e15c1
+
+	/// Number of distinct matches in the current filter context.
+	measure _total_matches = DISTINCTCOUNT(FCT_MATCH[MATCH_ID])
+		formatString: #,0
+		displayFolder: 'helper'
+		lineageTag: 8c5ad3c4-611c-41e2-8f23-5c550be70f3e
+
+	/// Total number of matches played, summed across all players in the current filter context. Each match counts once for every player in it, so a match contributes 10. Includes anonymous players.For example, if Jhon played 2 matches and Sara played 1, the result is 3.
+	measure _appearances = COUNTROWS(FCT_MATCH_PLAYER)
+		displayFolder: 'helper'
+		lineageTag: 6741f69d-5d70-4553-8865-4fad0cd43610
+
+	/// Number of appearances where the player’s team won the match.
+	measure _wins = ```
+			
+			        /* calculate using fct_match_player 
+			                CALCULATE(COUNTROWS(SUMMARIZE(FCT_MATCH_PLAYER, FCT_MATCH_PLAYER[MATCH_ID],FCT_MATCH_PLAYER[SIDE_ID])),FCT_MATCH_PLAYER[IS_WINNER] =TRUE() ) 
+			        */ 
+			       COUNT(FCT_MATCH[WINNER_SIDE_ID])
+			```
+		formatString: 0
+		displayFolder: 'helper'
+		lineageTag: 2ce15d08-e4eb-45a2-8739-abfa9e8b8eb9
+
+	/// Share of appearances that were wins: wins/appearances. Used for win rate by hero,attribute,attack type, rank bracket.
+	measure _win_rate = DIVIDE([_wins],CALCULATE([_total_matches], REMOVEFILTERS(DIM_SIDE)),0)
+		formatString: 0%;-0%;0%
+		displayFolder: 'helper'
+		lineageTag: 3471ff4a-0d01-45e6-a895-5527d14dc907
+
+	/// Number of players
+	measure _total_players = COUNTROWS(DIM_PLAYER)
+		displayFolder: 'helper'
+		lineageTag: c8de88f5-e08f-4949-8a67-892e52a012ab
+
+	/// Number of known players - anonymous excluded
+	measure _total_known_players = CALCULATE(COUNTROWS(DIM_PLAYER), CROSSFILTER(FCT_MATCH_PLAYER[PLAYER_ID],DIM_PLAYER[PLAYER_ID],Both), NOT(ISBLANK(DIM_PLAYER[ACCOUNT_ID])) )
+		formatString: 0
+		displayFolder: player
+		lineageTag: 6a735ea0-0765-4a9c-a72b-bcfee2294348
+
+	/// Number of distinct known players (anonymous excluded) with at least one matches in the selected period.
+	measure _unique_players =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(DIM_PLAYER[PLAYER_ID]),
+			    CROSSFILTER(
+			        FCT_MATCH_PLAYER[PLAYER_ID],
+			        DIM_PLAYER[PLAYER_ID],
+			        Both
+			    ),
+			    DIM_PLAYER[ACCOUNT_ID] <> -1
+			)
+		formatString: #,0
+		displayFolder: player
+		lineageTag: 10fbff23-3b62-4601-859a-7ef8dcbcc9e0
+
+	/// Number of known players whose first-seen date falls within the selected period.
+	measure _new_players =
+			VAR earliest_date = min(dim_dates[date_day])
+			VAR latest_date = max(dim_dates[date_day])
+			
+			return  CALCULATE([_active_known_players], dim_player[first_seen_date] >= earliest_date && dim_player[first_seen_date] <= latest_date)
+		formatString: 0
+		displayFolder: player
+		lineageTag: 1459fbf0-08c4-4093-ad35-1fb3681a4c6b
+
+	/// Average matches per identifiable player. Anonymous players (account_id = -1) are excluded from both numerator and denominator.
+	measure _avg_matches_per_player = DIVIDE(CALCULATE([_appearances], FCT_MATCH_PLAYER[PLAYER_ID] <> "-1"),[_unique_players],0)
+		displayFolder: player
+		lineageTag: 99b93f3f-6526-44c6-9667-65ec1d75b808
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _active_players =
+			
+			COUNTROWS(
+			    FILTER(
+			        VALUES(DIM_PLAYER[PLAYER_ID]),
+			        [_appearances] > 0
+			    )
+			)
+		formatString: 0
+		displayFolder: player
+		lineageTag: 778adf26-6f8b-4c8c-860d-eef21c59d602
+
+	measure _dau = ```
+			
+			 VAR _lastDataDate = MAX ( fct_match_player[match_date] )
+			 RETURN 
+			    IF (
+			        NOT ISBLANK(_lastDataDate),
+			        CALCULATE([_active_known_players],DIM_DATES[DATE_DAY]=_lastDataDate)
+			    )
+			```
+		formatString: #,0
+		displayFolder: player
+		lineageTag: 02d0a644-aa6b-49e7-836e-9216196b6bd8
+
+	measure _wau =
+			
+			VAR _lastDataDate = MAX ( fct_match_player[match_date] )
+			VAR _firstSelected = MIN ( fct_match_player[match_date] )
+			VAR _daysSelected = DATEDIFF ( _firstSelected, _lastDataDate, DAY ) + 1
+			RETURN
+			    IF (
+			        _daysSelected >= 7,
+			        CALCULATE (
+			            [_active_known_players],
+			            DATESBETWEEN ( DIM_DATES[DATE_DAY], _lastDataDate - 6, _lastDataDate )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: player
+		lineageTag: 7c2ac1fb-f1f3-44ea-a1c6-c8a4d6ec5db1
+
+	measure _mau =
+			
+			VAR _lastDataDate = MAX ( fct_match_player[match_date] )
+			VAR _firstSelected = MIN ( fct_match_player[match_date] )
+			VAR _daysSelected = DATEDIFF ( _firstSelected, _lastDataDate, DAY ) + 1
+			RETURN
+			    IF (
+			        _daysSelected >= 30,
+			        CALCULATE (
+			            [_active_known_players],
+			            DATESBETWEEN ( DIM_DATES[DATE_DAY], _lastDataDate - 29, _lastDataDate )
+			        )
+			    )
+		formatString: 0
+		displayFolder: player
+		lineageTag: 1cf55e62-3e1a-4da4-aac1-29bbc0fd52b2
+
+	measure _stickness = DIVIDE([_dau],[_wau],0)
+		formatString: 0%;-0%;0%
+		displayFolder: player
+		lineageTag: 453923d8-12c7-4c3d-a8da-931e10ecb822
+
+	/// Number of streaks that ended in the selected period. A streak is two or more consecutive days on which a known player played at least one match. Understated, because matches are a random sample.
+	measure _total_streaks = COUNTROWS(FCT_PLAYER_ACTIVITY_STREAK)
+		formatString: 0
+		displayFolder: player
+		lineageTag: a2a96584-6fdc-4175-bfa1-e4f4ae5be2a3
+
+	/// Length in days of the longest streak that ended in the selected period. Understated, because matches are a random sample.
+	measure _largest_streak = MAX(FCT_PLAYER_ACTIVITY_STREAK[STREAK_LENGTH_DAYS])
+		formatString: 0
+		displayFolder: player
+		lineageTag: 97ce8c6a-7388-4e87-b949-9069e0d2284d
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	/// Average length in days of the streaks that ended in the selected period, averaged per streak, not per player.
+	measure _avg_streak_length = CALCULATE(AVERAGE(fct_player_activity_streak[streak_length_days]) ,fct_player_activity_streak[STREAK_LENGTH_DAYS] >= 2)
+		formatString: 0.0
+		displayFolder: player
+		lineageTag: 284e593a-1476-4e33-a5f3-8006967f908c
+
+	/// Number of known players currently on a streak, meaning their streak ends on the latest match date in the data. Ignores the date slicer and is recalculated on every dbt run. Understated, because players on a streak who were not sampled on the last day are not counted.
+	measure _players_on_streak = 0+CALCULATE(DISTINCTCOUNT(FCT_PLAYER_ACTIVITY_STREAK[PLAYER_ID]), REMOVEFILTERS(DIM_DATES) ,FCT_PLAYER_ACTIVITY_STREAK[IS_CURRENT]=true() ,FCT_PLAYER_ACTIVITY_STREAK[STREAK_LENGTH_DAYS] >= 2)
+		formatString: #,0
+		displayFolder: player
+		lineageTag: 4a723c64-5c5d-456a-a5d6-96e091150f9e
+
+	measure _win_by_match_player = ```
+			
+			               CALCULATE (
+			                     COUNTROWS ( FCT_MATCH_PLAYER ),
+			                     FCT_MATCH_PLAYER[IS_WINNER] = TRUE ()
+			                    ) //  CALCULATE(COUNTROWS(SUMMARIZE(FCT_MATCH_PLAYER, FCT_MATCH_PLAYER[MATCH_ID],FCT_MATCH_PLAYER[SIDE_ID])),FCT_MATCH_PLAYER[IS_WINNER] =TRUE() ) 
+			     
+			```
+		formatString: 0
+		displayFolder: 'helper'
+		lineageTag: 50e85495-2b71-4567-8afc-abff2ae8ee2c
+
+	measure _radiant_win_rate = CALCULATE([_win_rate],REMOVEFILTERS(dim_side),  DIM_SIDE[SIDE_ID] = 1)
+		formatString: 0%;-0%;0%
+		displayFolder: matches
+		lineageTag: 48bdba84-7fd3-46a1-923b-db2109304132
+
+	/// Average match length in minutes, calculated over matches with a duration greater than zero.
+	measure _avg_match_duration = ```
+			CALCULATE(AVERAGE(FCT_MATCH[DURATION_MIN]), FCT_MATCH[IS_ZERO_DURATION] =  FALSE() ) 
+			```
+		formatString: 0
+		displayFolder: matches
+		lineageTag: 72ec9277-83bf-453b-b819-e266f0c29aa4
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure _chart_title_activity_over_time = ```
+			
+			        SWITCH (
+			            SELECTEDVALUE(_engagement_metrics[_engagement_metrics Fields]) ,
+			             "_active_players" , "Number of unique players participating in matches",
+			             "_stickness" , "Daily active players as percentage of monthly active player",
+			             "_total_matches" ,"Total number of matches played" ,
+			             "_avg_matches_per_player" , "Average number of match appearances per unique player"--,
+			            -- "Select an engagement metric"
+			             )
+			```
+		displayFolder: formatting
+		lineageTag: 5df9347e-e3c5-4877-98f3-45ec664f3f85
+
+	measure _win_rate_by_match_player = DIVIDE([_win_by_match_player],CALCULATE([_appearances], REMOVEFILTERS(DIM_SIDE)),0)
+		formatString: 0%;-0%;0%
+		displayFolder: 'helper'
+		lineageTag: 6e33c778-edfb-4f1c-961c-148f3b979c9a
+
+	measure _most_picked_hero = ```
+			
+			    VAR _matches_by_heroes = CALCULATETABLE(SUMMARIZE (FCT_MATCH_PLAYER ,  DIM_HERO[HERO_NAME], "@hero_pick", count(FCT_MATCH_PLAYER[player_id])) ,  FILTER(FCT_MATCH_PLAYER, FCT_MATCH_PLAYER[HERO_ID] <> "-1"))
+			
+			    VAR _top_hero = TOPN(1,_matches_by_heroes,[@hero_pick], DESC) 
+			
+			    RETURN MAXX(_top_hero, DIM_HERO[HERO_NAME])
+			```
+		displayFolder: heroes
+		lineageTag: bb0075e9-e9af-454f-91ec-4cc433075e15
+
+	/// _hero_pick_rate: % of matches in which the hero was picked: hero appearances ÷ distinct matches with known hero data. Standard Dota definition (same as OpenDota and Dotabuff). Each match has 10 picks, so the total across all heroes is about 1000%, not 100%. Excludes the unknown hero (ID -1 / source hero 0) and matches where every slot is unknown. A hero can appear only once per match, so appearances = matches picked.
+	measure _hero_pick_rate =
+			
+			DIVIDE (
+			    [_appearances],
+			    CALCULATE (
+			        DISTINCTCOUNT(FCT_MATCH_PLAYER[MATCH_ID]),
+			        REMOVEFILTERS ( DIM_HERO ),
+			        DIM_HERO[HERO_ID] <> "-1"
+			    )
+			) // DIVIDE (
+			  //  [_appearances],
+			  //  CALCULATE (
+			  //      [_appearances],
+			  //      REMOVEFILTERS ( DIM_HERO ),
+			  //      DIM_HERO[HERO_ID] <> "-1"
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: heroes
+		lineageTag: 459319f1-20f6-44c7-a895-5e8e266cb4d3
+
+	measure _win_rate_by_hero = DIVIDE([_win_by_match_player],[_appearances],0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: heroes
+		lineageTag: 11da65d7-0c2b-4545-adfd-fa5d8bb31b09
+
+	measure ____________test = ```
+			CALCULATE( COUNTROWS(FCT_MATCH_PLAYER) , FCT_MATCH_PLAYER[PLAYER_ID] <>"-1")
+			    
+			```
+		formatString: 0
+		lineageTag: 6c0c4788-ab7d-4cf6-885a-42de1c633202
+
+	measure _hero_pick_rate_desc = ```
+			
+			    VAR _most_picked_hero = [_most_picked_hero]
+			    
+			    RETURN "with " & FORMAT(CALCULATE([_hero_pick_rate],FILTER(DIM_HERO,DIM_HERO[HERO_NAME] = _most_picked_hero)), "0.0%") & " pick rate "
+			```
+		displayFolder: formatting
+		lineageTag: 1d1bb4ec-7a3e-41af-82bb-a3d559151d1e
+
+	measure _about_data_html =
+			
+			VAR _matches =
+			    CALCULATE ( DISTINCTCOUNT ( FCT_MATCH_PLAYER[MATCH_ID] ), REMOVEFILTERS () )
+			VAR _rows =
+			    CALCULATE ( COUNTROWS ( FCT_MATCH_PLAYER ), REMOVEFILTERS () )
+			VAR _unknownMatches =
+			    CALCULATE (
+			        DISTINCTCOUNT ( FCT_MATCH_PLAYER[MATCH_ID] ),
+			        REMOVEFILTERS (),
+			        DIM_HERO[HERO_ID] = "-1"
+			    )
+			VAR _firstDate =
+			    CALCULATE ( MIN ( DIM_DATES[DATE_DAY] ), REMOVEFILTERS (), FCT_MATCH_PLAYER )
+			VAR _lastDate =
+			    CALCULATE ( MAX ( DIM_DATES[DATE_DAY] ), REMOVEFILTERS (), FCT_MATCH_PLAYER )
+			VAR _unknownPct = DIVIDE ( _unknownMatches, _matches )
+			RETURN
+			    "<div style='font-family:Segoe UI, sans-serif; color:#E6DFCF; font-size:15px; line-height:1.45;'>"
+			        & "<p style='margin:0 0 6px 0;'>A sample of <b>" & FORMAT ( _matches, "#,0" )
+			        & "</b> public matches (" & FORMAT ( _rows, "#,0" ) & " player rows) from the OpenDota API, collected between <b>"
+			        & FORMAT ( _firstDate, "mmm d, yyyy" ) & "</b> and <b>" & FORMAT ( _lastDate, "mmm d, yyyy" ) & "</b>.</p>"
+			        & "<p style='margin:0 0 6px 0;'>The numbers describe this sample, not all Dota 2 players. "
+			        & "Which matches were collected depends on when the pipeline ran, so daily volume follows the run schedule, not how much people played. "
+			        & "Days below the dashed line had few or no pipeline runs.</p>"
+			        & "<p style='margin:0; color:#8C939B;'>Known limits: "
+			        & FORMAT ( _unknownMatches, "#,0" ) & " matches (" & FORMAT ( _unknownPct, "0.0%" )
+			        & ") have no hero data and are left out of hero metrics. "
+			        & "Players with private profiles are anonymous and left out of player metrics. "
+			        & "Some matches were collected more than once; the repeats are removed when the match table is built. "
+			        & "The data covers one month because of the Snowflake trial.</p>"
+			        & "</div>"
+		displayFolder: formatting
+		lineageTag: cb9b8c4f-4a85-4112-adc6-8a87c842530a
+
+	/// Average total kills per match (Radiant + Dire): sum of kills ÷ distinct matches, from fct_match_side_performance (2 rows per match). Don't use AVERAGE on KILL_COUNT, which gives kills per team, half the real value. Filtering by side gives kills per match for that side only.
+	/// 
+	measure _avg_kills_per_match = DIVIDE(SUM(FCT_MATCH_SIDE_PERFORMANCE[KILL_COUNT]) ,  DISTINCTCOUNT(FCT_MATCH_SIDE_PERFORMANCE[MATCH_ID]) )
+		displayFolder: matches
+		lineageTag: f18603e7-228d-49f9-816a-a305e13e8820
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _top_win_hero = ```
+			
+			    VAR _matches_by_heroes = CALCULATETABLE(SUMMARIZE (FCT_MATCH_PLAYER ,  DIM_HERO[HERO_NAME], "@hero_win", [_win_rate_by_hero]) ,  FILTER(FCT_MATCH_PLAYER, FCT_MATCH_PLAYER[HERO_ID] <> "-1"))
+			
+			    VAR _top_hero = TOPN(1,_matches_by_heroes,[@hero_win], DESC) 
+			
+			    RETURN MAXX(_top_hero, DIM_HERO[HERO_NAME])
+			```
+		displayFolder: heroes
+		lineageTag: 85deeed9-a1eb-4801-94af-c1e9ae074554
+
+	measure hero_win_rate_desc = ```
+			
+			    VAR _top_winner_hero = [_top_win_hero]
+			    
+			    RETURN  FORMAT(CALCULATE([_win_rate_by_hero],FILTER(DIM_HERO,DIM_HERO[HERO_NAME] = _top_winner_hero)), "0%") & " win rate "
+			```
+		displayFolder: formatting
+		lineageTag: 7be5bc21-b3c0-41a4-8d62-c64f5a3031a8
+
+	/// Active players who played in the selected range and whose first match was before it.
+	/// 
+	measure _returning_players =
+			
+			VAR earliest_date = min(dim_dates[date_day])
+			
+			
+			return  CALCULATE([_active_known_players], dim_player[first_seen_date] < earliest_date)
+		formatString: 0
+		displayFolder: player
+		lineageTag: 5c6b60c6-65f3-4d3e-a2b1-103d641be1c7
+
+	measure _active_known_players = CALCULATE(DISTINCTCOUNT(FCT_MATCH_PLAYER[PLAYER_ID]), FCT_MATCH_PLAYER[PLAYER_ID]<>"-1")
+		formatString: 0
+		displayFolder: 'helper'
+		lineageTag: 48437790-eadb-4a07-8bba-b51941d27dd5
+
+	measure _appearances_bucket = ```
+			
+			    VAR _appearances = [_appearances]
+			
+			    VAR _matching_buckets = 
+			            FILTER
+			                (
+			                    ALL(_helper_number_of_matches_Per_player_bucket) ,
+			                    NOT ISBLANK(_appearances) &&
+			                    _appearances >= _helper_number_of_matches_Per_player_bucket[min_matches] && 
+			                    _appearances <= _helper_number_of_matches_Per_player_bucket[max_matches]
+			                )    
+			    RETURN MAXX(_matching_buckets,_helper_number_of_matches_Per_player_bucket[bucket])
+			```
+		formatString: 0
+		displayFolder: 'helper'
+		lineageTag: 7ea83978-30c7-4470-bf87-4b5a64172476
+
+	measure _players_in_bucket =
+			
+			VAR _min = MIN ( _helper_number_of_matches_Per_player_bucket[min_matches] )
+			VAR _max = MAX ( _helper_number_of_matches_Per_player_bucket[max_matches] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( FCT_MATCH_PLAYER[PLAYER_ID] ),
+			            FCT_MATCH_PLAYER[PLAYER_ID] <> "-1"
+			                && VAR _matches = CALCULATE ( DISTINCTCOUNT ( FCT_MATCH_PLAYER[MATCH_ID] ) )
+			                   RETURN _matches >= _min && _matches <= _max
+			        )
+			    ) + 0
+		formatString: 0
+		displayFolder: player
+		lineageTag: c385deb4-f919-46a7-a13c-8487bff58fb0
+
+	measure _pct_players_in_bucket =
+			
+			DIVIDE (
+			    [_players_in_bucket],
+			    CALCULATE ( [_players_in_bucket], REMOVEFILTERS ( _helper_number_of_matches_Per_player_bucket ) )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: player
+		lineageTag: 7c3e231b-3e47-4ceb-92f2-6fb97cff3fa3
+
+	measure _cohort_size = CALCULATE(COUNTROWS(DIM_PLAYER), DIM_PLAYER[PLAYER_ID]<> "-1")
+		formatString: 0
+		displayFolder: matches
+		lineageTag: 4e31fcd4-9ec0-4de9-b0d0-ea6fd72b8bfe
+
+	measure _retained_players = ```
+			
+			VAR _cohort_date = SELECTEDVALUE(DIM_PLAYER[FIRST_SEEN_DATE])
+			VAR _day_offset =  SELECTEDVALUE(_retain_columns[Value])
+			VAR _target_date = _cohort_date + _day_offset
+			VAR _range_start   = MIN ( DIM_DATES[DATE_DAY] )
+			VAR _range_end     = MAX ( DIM_DATES[DATE_DAY] )
+			VAR _max_data_date = CALCULATE(MAX(FCT_MATCH_PLAYER[MATCH_DATE]) , REMOVEFILTERS())
+			VAR _cohort_ize = [_cohort_size]
+			
+			VAR _retained =             
+			        CALCULATE
+			                (
+			                    DISTINCTCOUNT(FCT_MATCH_PLAYER[PLAYER_ID]),
+			                    REMOVEFILTERS(DIM_DATES) , 
+			                    REMOVEFILTERS(DIM_REGION) ,
+			                    REMOVEFILTERS(DIM_GAME_MODE) ,
+			                    REMOVEFILTERS(DIM_LOBBY_TYPE) ,
+			                    REMOVEFILTERS(DIM_RANK_BRACKET),
+			                    DIM_PLAYER[FIRST_SEEN_DATE] = _cohort_date ,
+			                    fct_match_player[match_date] = _target_date ,
+			                    fct_match_player[PLAYER_ID]<>"-1"
+			                ) + 0
+			
+			RETURN 
+			    SWITCH(
+			            TRUE(),
+			            NOT HASONEVALUE(DIM_PLAYER[FIRST_SEEN_DATE]) || NOT HASONEVALUE( _retain_columns[Value]) , BLANK() ,
+			            _cohort_date < _range_start || _cohort_date > _range_end , BLANK() ,
+			            _day_offset = -1 , _cohort_ize ,
+			            _target_date > _max_data_date , BLANK() ,
+			            _retained  
+			    )  
+			```
+		formatString: 0
+		displayFolder: player
+		lineageTag: af051c44-fbfa-49d8-aed0-afe33713d7a0
+
+	measure _pct_retained_players = ```
+			
+			VAR _cohort_date = SELECTEDVALUE(DIM_PLAYER[FIRST_SEEN_DATE])
+			VAR _day_offset =  SELECTEDVALUE(_retain_columns[Value])
+			VAR _target_date = _cohort_date + _day_offset
+			VAR _range_start   = MIN ( DIM_DATES[DATE_DAY] )
+			VAR _range_end     = MAX ( DIM_DATES[DATE_DAY] )
+			VAR _max_data_date = CALCULATE(MAX(FCT_MATCH_PLAYER[MATCH_DATE]) , REMOVEFILTERS())
+			VAR _cohort_ize = [_cohort_size]
+			
+			VAR _retained =             
+			        CALCULATE
+			                (
+			                    DISTINCTCOUNT(FCT_MATCH_PLAYER[PLAYER_ID]),
+			                    REMOVEFILTERS(DIM_DATES) , 
+			                    REMOVEFILTERS(DIM_REGION) ,
+			                    REMOVEFILTERS(DIM_GAME_MODE) ,
+			                    REMOVEFILTERS(DIM_LOBBY_TYPE) ,
+			                    REMOVEFILTERS(DIM_RANK_BRACKET),
+			                    DIM_PLAYER[FIRST_SEEN_DATE] = _cohort_date ,
+			                    fct_match_player[match_date] = _target_date ,
+			                    fct_match_player[PLAYER_ID]<>"-1"
+			                ) + 0
+			
+			RETURN 
+			    SWITCH(
+			            TRUE(),
+			            NOT HASONEVALUE(DIM_PLAYER[FIRST_SEEN_DATE]) || NOT HASONEVALUE( _retain_columns[Value]) , BLANK() ,
+			            _cohort_date < _range_start || _cohort_date > _range_end , BLANK() ,
+			            _day_offset = -1 , _cohort_ize ,
+			            _target_date > _max_data_date , BLANK() ,
+			            IF(DIVIDE(_retained , _cohort_ize ) =0 , BLANK(),DIVIDE(_retained , _cohort_ize ))
+			    )  
+			
+			```
+		displayFolder: player
+		lineageTag: 17ad28bc-3150-46eb-abbf-457f451f4fdd
+
+		formatStringDefinition = ```
+				VAR _day =  SELECTEDVALUE(_retain_columns[Value])
+				RETURN 
+				    SWITCH(
+				            TRUE(),
+				            _day = -1 , "#,0" , 
+				            "0.00%"
+				    ) 
+				```
+
+	measure _week1_retention =
+			
+			VAR _range_start   = MIN ( DIM_DATES[DATE_DAY] )
+			VAR _range_end     = MAX ( DIM_DATES[DATE_DAY] )
+			VAR _max_data_date = CALCULATE ( MAX ( FCT_MATCH_PLAYER[MATCH_DATE] ), REMOVEFILTERS () )
+			VAR _cutoff        = MIN ( _range_end, _max_data_date - 13 )
+			
+			-- players first seen in the selected range who have had their full week 1
+			VAR _eligible_players =
+			    CALCULATETABLE (
+			        VALUES ( DIM_PLAYER[PLAYER_ID] ),
+			        DIM_PLAYER[FIRST_SEEN_DATE] >= _range_start,
+			        DIM_PLAYER[FIRST_SEEN_DATE] <= _cutoff,
+			        DIM_PLAYER[PLAYER_ID] <> "-1"
+			    )
+			
+			-- of those, players with at least one match 7 to 13 days after first seen
+			VAR _retained =
+			    COUNTROWS (
+			        FILTER (
+			            _eligible_players,
+			            VAR _first_seen = CALCULATE ( MAX ( DIM_PLAYER[FIRST_SEEN_DATE] ) )
+			            RETURN
+			                CALCULATE (
+			                    COUNTROWS ( FCT_MATCH_PLAYER ),
+			                    REMOVEFILTERS ( DIM_DATES ),
+			                    -- add the same region / lobby type / game mode REMOVEFILTERS as in _retained_players
+			                    FCT_MATCH_PLAYER[MATCH_DATE] >= _first_seen + 7,
+			                    FCT_MATCH_PLAYER[MATCH_DATE] <= _first_seen + 13
+			                ) > 0
+			        )
+			    )
+			
+			VAR _eligible = COUNTROWS ( _eligible_players )
+			
+			RETURN
+			    IF ( _eligible = 0, BLANK (), DIVIDE ( _retained, _eligible ) )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: player
+		lineageTag: b946c246-c386-4675-a940-f2ae9f201d66
+
+	/// Average KDA ((kills + assists) ÷ max(deaths, 1)) across player rows, excluding zero-duration matches so it covers the same matches as GPM and XPM.
+	measure _avg_kda =
+			CALCULATE(AVERAGE(FCT_MATCH_PLAYER[KDA]) ,   FCT_MATCH_PLAYER[IS_ZERO_DURATION] = FALSE())
+			/*DIVIDE (
+			    SUM ( FCT_MATCH_PLAYER[KDA] ),
+			    CALCULATE (
+			        [_appearances],
+			        NOT ISBLANK ( FCT_MATCH_PLAYER[KDA] )
+			    ),
+			    0
+			)*/
+		displayFolder: player
+		lineageTag: 64fae8b1-e274-4af0-8520-4160c12815d2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Average gold per minute across player rows, excluding zero-duration matches (their per-minute values are inflated and unreliable).
+	measure _avg_gpm = CALCULATE(AVERAGE(FCT_MATCH_PLAYER[GOLD_PER_MIN]) , FCT_MATCH_PLAYER[IS_ZERO_DURATION] = FALSE())
+		displayFolder: player
+		lineageTag: e1415594-d4cc-4af7-b6e8-3984fd742478
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Average experience per minute across player rows, excluding zero-duration matches (their per-minute values are inflated and unreliable).
+	measure _avg_xpm = CALCULATE(AVERAGE(FCT_MATCH_PLAYER[XP_PER_MIN]) , FCT_MATCH_PLAYER[IS_ZERO_DURATION] = FALSE())
+		displayFolder: player
+		lineageTag: 89f36d6a-f6bd-4b77-bdf4-b45c10ecf223
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _total_matches_nonzero_duration = CALCULATE([_total_matches], FCT_MATCH[IS_ZERO_DURATION] = FALSE())
+		formatString: 0
+		displayFolder: matches
+		lineageTag: d13665a5-b2da-40a9-a944-d25b231d5472
+
+	/// Share of matches with zero duration: (_total_matches − _total_matches_nonzero_duration) ÷ _total_matches. These matches are kept in the data and flagged for investigation.
+	measure _zero_duratio_share = DIVIDE([_total_matches]-[_total_matches_nonzero_duration],[_total_matches],0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: data quality
+		lineageTag: 441b85e9-9dcc-4e48-b75e-f352513aa652
+
+	/// Number of matches per day from dq_daily_match_volume. It includes days with zero matches, which come from the date spine. Daily volume follows how often the pipeline ran, not how much people played.
+	measure _dq_daily_match_volume = COUNTROWS(DQ_DAILY_MATCH_VOLUME)
+		formatString: 0
+		displayFolder: data quality
+		lineageTag: 1e28b707-f1d6-47d6-872f-5d9f97d25c59
+
+	/// Number of days with some matches but fewer than half the median daily count (status = incomplete in dq_daily_match_volume). Days with zero matches are counted separately as no-match days.
+	measure dq_incomplete_days = CALCULATE([_dq_daily_match_volume], DQ_DAILY_MATCH_VOLUME[MATCH_QUALITY_FLAG]==2 )
+		formatString: 0
+		displayFolder: data quality
+		lineageTag: 0ba8dbac-3420-4ac4-b48a-90ddd96ea927
+
+	/// Number of days in the data range with zero matches loaded (status = no match in dq_daily_match_volume). These are days when the pipeline didn't run or loaded nothing.
+	measure dq_no_matches_days = CALCULATE([_dq_daily_match_volume], DQ_DAILY_MATCH_VOLUME[MATCH_QUALITY_FLAG]==1)
+		formatString: 0
+		displayFolder: data quality
+		lineageTag: 0dd6512a-30ef-4451-8061-095117ccf363
+
+	measure _total_matches_zero_duration = CALCULATE([_total_matches], FCT_MATCH[IS_ZERO_DURATION] = TRUE())
+		formatString: 0
+		displayFolder: data quality
+		lineageTag: f7c8c041-79ea-48b2-ab31-507a4fb4b824
+
+	/// Number of extra raw match rows removed by dedupe: raw rows minus distinct match IDs. Raw is append-only, so a match picked up in more than one pipeline run appears more than once. The match table keeps the latest load.
+	/// 
+	/// 
+	measure _duplicate_matches = ```
+			CALCULATE(min(DQ_DUPLICATE_BY_SOURCE[DUPLICATE_ROWS]) ,DQ_DUPLICATE_BY_SOURCE[SOURCE_TABLE] = "stg_matches__matches" ) 
+			```
+		formatString: 0
+		displayFolder: data quality
+		lineageTag: e3ffe625-49cc-4e62-a920-6f15458dfe2b
+
+	/// Number of dbt tests that ran in the latest dbt build. Counts every test once, whatever its status.
+	/// 
+	measure _dbt_test_total = COUNTROWS(DQ_DBT_TEST_RESULTS_LATEST)
+		formatString: 0
+		displayFolder: data quality
+		lineageTag: a28cb1a0-9027-43bb-8387-96c368be5931
+
+	/// Share of dbt tests that passed in the latest dbt build: passed tests ÷ all tests.
+	/// 
+	measure _dbt_test_passed_pct = ```
+			
+			VAR _total_tests = CALCULATE([_dbt_test_total])
+			var _passed_tests = CALCULATE([_dbt_test_total],DQ_DBT_TEST_RESULTS_LATEST[STATUS]=="Pass")
+			
+			RETURN DIVIDE(_passed_tests,_total_tests,0)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: data quality
+		lineageTag: ac987ed1-86ce-4fd0-85b5-85ade5a6ca7b
+
+	/// Number of dbt tests that didn't pass in the latest dbt build: status "fail" (the test found bad rows) plus status "error" (the test's SQL couldn't run).
+	measure _dbt_test_failed = ```
+			0 +  CALCULATE([_dbt_test_total],DQ_DBT_TEST_RESULTS_LATEST[STATUS] IN {"Fail","Error"})
+			
+			```
+		formatString: 0
+		displayFolder: data quality
+		lineageTag: 01b5e6e1-5e53-4800-83ef-1fe5d93e3c54
+
+	/// Number of dbt tests with status "warn" in the latest dbt build. These are warn-severity tests that found issues. They don't fail the build; they flag known data issues.
+	measure _dbt_test_warning = ```
+			0 + CALCULATE([_dbt_test_total],DQ_DBT_TEST_RESULTS_LATEST[STATUS]=="Warn")
+			
+			
+			```
+		formatString: 0
+		displayFolder: data quality
+		lineageTag: 346d1a14-8eee-44a8-b271-7783c3735262
+
+	/// Text for the Tests passed card subtitle: passed tests out of all tests in the latest dbt build, for example "142 of 145 tests · latest run".
+	measure _dbt_test_passed_subtitle = FORMAT([_dbt_test_total],"#,0") & " tests, latest run"
+		displayFolder: data quality
+		lineageTag: e1ca6443-7fa1-4488-ab6a-1c8c3579f72d
+
+	measure _last_match_date = max(FCT_MATCH[MATCH_DATE])
+		formatString: yyyy/mm/dd
+		displayFolder: matches
+		lineageTag: 5d90c90f-e289-432b-a6af-8672d4c1fdd4
+
+		annotation PBI_FormatHint = {"isCustom":true}
+

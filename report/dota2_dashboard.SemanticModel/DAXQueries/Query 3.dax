@@ -1,0 +1,10 @@
+EVALUATE
+  ADDCOLUMNS
+            (
+           	    SUMMARIZE
+                    (
+                        FCT_MATCH_PLAYER,
+                        DIM_HERO[HERO_NAME], 
+						count(dim_hero[hero_id]		    		),
+  				"@picked" , count(FCT_MATCH_PLAYER[match_player_id])
+            )

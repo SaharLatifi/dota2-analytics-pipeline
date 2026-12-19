@@ -1,0 +1,31 @@
+models:
+  - name: dq_dbt_test_results_latest
+    description: >
+      dbt test results from the latest run only. One row per test. Reads the
+      dq_test_results table, which the on-run-end hook (log_test_results)
+      appends to on every run, and keeps the rows of the newest
+      invocation_id.
+    columns:
+      - name: invocation_id
+        description: ID of the dbt run (the same on every row).
+      - name: run_started_at
+        description: When the dbt run started.
+      - name: test_name
+        description: Name of the test.
+      - name: test_unique_id
+        description: dbt unique_id of the test.
+        data_tests:
+          - not_null
+          - unique
+      - name: tested_model
+        description: >
+          Model the test is attached to. 'raw sources' for tests on sources,
+          'singular tests' for tests with no attached model.
+      - name: status
+        description: Test result as reported by dbt (e.g. pass, warn, fail).
+        data_tests:
+          - not_null
+      - name: failures
+        description: Number of failing rows.
+      - name: execution_time
+        description: Test run time, in seconds.

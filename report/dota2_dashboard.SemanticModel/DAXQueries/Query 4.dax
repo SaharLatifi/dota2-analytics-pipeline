@@ -1,0 +1,5 @@
+EVALUATE
+VAR _matches_by_heroes = CALCULATETABLE(SUMMARIZE (FCT_MATCH_PLAYER ,  DIM_HERO[HERO_NAME], "@hero_pick", count(FCT_MATCH_PLAYER[player_id])) , FILTER(FCT_MATCH_PLAYER, FCT_MATCH_PLAYER[HERO_ID] <> "-1"))
+
+    VAR _top_hero = TOPN(1,_matches_by_heroes,[@hero_pick], DESC) 
+	return _top_hero

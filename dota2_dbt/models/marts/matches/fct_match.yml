@@ -123,3 +123,70 @@ models:
         description: Refreshed on every re-merge of an existing row — "last touched by a run."
         data_tests:
           - not_null
+  
+unit_tests:
+  # Test1: is_zero_duration is true only when duration_min = 0; null and other values give false.
+  - name: test_is_zero_duration_flag
+    model: fct_match
+    given:
+      - input: ref('stg_matches__matches')
+        rows:
+          - {staging_match_id: '101', source_match_id: 101, match_date: '2026-01-01', duration_min: 0,    dlt_load_id: '1'}
+          - {staging_match_id: '102', source_match_id: 102, match_date: '2026-01-01', duration_min: 60,   dlt_load_id: '1'}
+          - {staging_match_id: '103', source_match_id: 103, match_date: '2026-01-01', duration_min: null, dlt_load_id: '1'}
+      - input: ref('dim_lobby_type')
+        rows: []
+      - input: ref('dim_game_mode')
+        rows: []
+      - input: ref('dim_region')
+        rows: []
+    expect:
+      rows:
+        - {staging_match_id: '101', is_zero_duration: true}
+        - {staging_match_id: '102', is_zero_duration: false}
+        - {staging_match_id: '103', is_zero_duration: false}
+
+
+
+# Test2: Duration bucket assignment is correct. Buckets (lower bound inclusive, upper bound exclusive):
+#   '<5'    = 0 to under 5 min (includes zero-duration matches)
+#   '5-10'  = 5 to under 10 min
+#   '10-15' = 10 to under 15 min
+#   '15-20' = 15 to under 20 min
+#   '20+'   = 20 min and over
+#   null duration -> null bucket
+# Edge values (5, 10, 15, 20) check that each boundary falls into the higher bucket.
+
+  - name: test_duration_buckets
+    model: fct_match
+    given:
+      - input: ref('stg_matches__matches')
+        rows:
+          - {staging_match_id: '101', source_match_id: 101, match_date: '2026-01-01', duration_min: 0,    dlt_load_id: '1'}
+          - {staging_match_id: '102', source_match_id: 102, match_date: '2026-01-01', duration_min: 4,   dlt_load_id: '1'}
+          - {staging_match_id: '103', source_match_id: 103, match_date: '2026-01-01', duration_min: 5, dlt_load_id: '1'}
+          - {staging_match_id: '104', source_match_id: 104, match_date: '2026-01-01', duration_min: 10, dlt_load_id: '1'}
+          - {staging_match_id: '105', source_match_id: 105, match_date: '2026-01-01', duration_min: 15, dlt_load_id: '1'}
+          - {staging_match_id: '106', source_match_id: 106, match_date: '2026-01-01', duration_min: 20, dlt_load_id: '1'}
+          - {staging_match_id: '107', source_match_id: 107, match_date: '2026-01-01', duration_min: null, dlt_load_id: '1'}
+
+      - input: ref('dim_lobby_type')
+        rows: []
+      - input: ref('dim_game_mode')
+        rows: []
+      - input: ref('dim_region')
+        rows: []
+    expect:
+      rows:
+        - {staging_match_id: '101', duration_bucket: '<5'}
+        - {staging_match_id: '102', duration_bucket: '<5'}
+        - {staging_match_id: '103', duration_bucket: '5-10'}
+        - {staging_match_id: '104', duration_bucket:  '10-15'}
+        - {staging_match_id: '105', duration_bucket: '15-20'}
+        - {staging_match_id: '106', duration_bucket: '20+'}      
+        - {staging_match_id: '107', duration_bucket: null }      
+        
+
+
+
+

@@ -1,0 +1,147 @@
+table DIM_DATES
+	lineageTag: bc4fb6cd-c34c-42ea-b59b-a1ec63f5b495
+	dataCategory: Time
+
+	measure 'date duplicates' = COUNTROWS(DIM_DATES) - DISTINCTCOUNT(DIM_DATES[DATE_DAY])
+		formatString: 0
+		lineageTag: de09df7d-b4b4-4eae-a9e6-f78744610d2d
+
+	measure 'matche date duplicates' = COUNTROWS(FCT_MATCH) - DISTINCTCOUNT(FCT_MATCH[MATCH_DATE])
+		formatString: 0
+		lineageTag: 5bfa800f-21be-464f-9ef4-71d9021d39f4
+
+	column DATE_ID
+		dataType: string
+		lineageTag: 47dc69cf-64e7-4e30-a398-b0214e2ac2d0
+		summarizeBy: none
+		sourceColumn: DATE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DATE_DAY
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: f66a2c63-2647-4e25-a492-3e03aeb045d4
+		summarizeBy: none
+		sourceColumn: DATE_DAY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column YEAR_NUMBER
+		dataType: double
+		lineageTag: 039c31e9-3b96-4a71-8a93-76e8f9a43471
+		summarizeBy: sum
+		sourceColumn: YEAR_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MONTH_NUMBER
+		dataType: double
+		lineageTag: ff7532ad-0f71-4fb2-8f74-abf4e78e4010
+		summarizeBy: sum
+		sourceColumn: MONTH_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DAY_NUMBER
+		dataType: double
+		lineageTag: be6efd27-ba67-4ab7-8192-d21b7b1dff70
+		summarizeBy: sum
+		sourceColumn: DAY_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IS_WEEKEND
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2b92122d-a297-4f0c-abac-62e633cd61ea
+		summarizeBy: none
+		sourceColumn: IS_WEEKEND
+
+		annotation SummarizationSetBy = Automatic
+
+	column BUSINESS_SEASON
+		dataType: string
+		lineageTag: 9665179e-9a64-4d07-883d-700dc57c3e14
+		summarizeBy: none
+		sourceColumn: BUSINESS_SEASON
+
+		annotation SummarizationSetBy = Automatic
+
+	column MONTH_NAME
+		dataType: string
+		lineageTag: 9b2da90e-d284-4af0-b11b-93741557eec3
+		summarizeBy: none
+		sourceColumn: MONTH_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column DAY_OF_WEEK
+		dataType: double
+		lineageTag: 9d1ba4fe-f23f-4cfe-9cf7-6d1ba6194894
+		summarizeBy: sum
+		sourceColumn: DAY_OF_WEEK
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DAY_OF_YEAR
+		dataType: double
+		lineageTag: 4d80a3ef-9003-4e4e-8e4a-3045297ad473
+		summarizeBy: sum
+		sourceColumn: DAY_OF_YEAR
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column WEEK_NUMBER
+		dataType: double
+		lineageTag: d53d3845-9b36-4bdc-9a1c-a4cc604162f6
+		summarizeBy: sum
+		sourceColumn: WEEK_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: 79ed9084-ac9c-4e2f-8875-c863816d42c5
+		summarizeBy: none
+		sourceColumn: Day Name
+		sortByColumn: DAY_OF_WEEK
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_DATES = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("OAYEZHW-KT30353.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    DOTA2_MART_Database = Source{[Name="DOTA2_MART",Kind="Database"]}[Data],
+				    MASTER_DATA_Schema = DOTA2_MART_Database{[Name="MASTER_DATA",Kind="Schema"]}[Data],
+				    DIM_DATES_Table = MASTER_DATA_Schema{[Name="DIM_DATES",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(DIM_DATES_Table,{{"DATE_DAY", type date}}),
+				    #"Inserted Day Name" = Table.AddColumn(#"Changed Type", "Day Name", each Date.DayOfWeekName([DATE_DAY]), type text)
+				in
+				    #"Inserted Day Name"
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+
