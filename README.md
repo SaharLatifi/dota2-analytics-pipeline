@@ -194,11 +194,12 @@ The model answers population-level questions about Dota 2 matches, players and h
 | **Overview** | Headline KPIs (matches, WAU, stickiness, Week 1 retention, Radiant win rate, most picked hero) and a switchable trend chart |
 | **Match Outcomes & Gameplay** | When matches are played, how long they last, Radiant win rate by duration, hero pick rate vs win rate |
 | **Player Analytics & Engagement** | Activity trends, new vs returning players, play streaks, players by matches played, daily retention cohorts |
-| **Data Quality & Reliability** *(in progress)* | Data freshness, daily volume, incomplete days, zero-duration matches and dbt test results |
+| **Data Quality & Reliability** | Daily match volume with incomplete and no-match days, duplicate rows, zero-duration matches, column completeness, and dbt test results from the latest run (by model, plus warnings and failures) |
 
-![Overview](docs/images/overview.png)
-![Match Outcomes](docs/images/match_outcomes.png)
-![Player Analytics](docs/images/player_analytics.png)
+![Overview](report/images/overview.png)
+![Match Outcomes](report/images/match_outcomes.png)
+![Player Analytics](report/images/player.png)
+![Data Quality](report/images/dq.png)
 
 
 

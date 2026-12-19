@@ -61,3 +61,6 @@ snowflake_backup_*/
 *.tmp
 *.bak
 notes/
+# 📊 Power BI (PBIP): local cache and user settings
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
