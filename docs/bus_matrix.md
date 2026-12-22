@@ -1,109 +1,122 @@
 # Enterprise Bus Matrix
 
 Which business process (fact) uses which dimension, and at what grain.
-Companion to the [ERD](https://claude.ai/artifact/1owK8c2Mn2QB9QvjxR3B2A) and
-[STTM](./sttm_raw_to_staging.md) — this is the planning artifact that comes
-before writing the mart SQL, not after.
+Companion to the [ERD](./erd.md) and the source-to-target mappings
+([raw → staging](./sttm_raw_to_staging.xlsx),
+[staging → mart](./sttm_staging_to_mart.xlsx)).
 
 ## Matrix
 
-| Business process (fact) | Grain | Date | Game Mode | Lobby Type | Region | Team | Hero | Role | Rank Tier |
-|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **fact_matches** | One row per match | ● | ● | ● | ● | ● | — | — | — |
-| **fact_match_players** | One row per player per match (~10 rows per match) | ○ | ○ | ○ | ○ | ● | ● | ○ | ● |
-| **fact_match_gold_advantage** | One row per match per minute | ○ | ○ | ○ | ○ | — | — | — | — |
+| Business process (fact) | Grain | Date | Game Mode | Lobby Type | Region | Side | Player | Hero | Role | Rank Bracket | Item |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **fct_match** | One row per match | ◐ | ● | ● | ● | ● | — | — | — | — | — |
+| **fct_match_player** | One row per player per match (10 per match) | ◐ | ● | ● | ● | ● | ● | ● | ↳ | ○ | — |
+| **fct_match_side_performance** | One row per side per match (2 per match) | ○ | ● | ● | ● | ● | — | — | — | — | — |
+| **fct_player_activity_streak** | One row per streak of consecutive play days per player | ◐ | — | — | — | — | ● | — | — | — | — |
 
-**Legend:** ● direct foreign key on the fact &nbsp;·&nbsp; ○ reachable only by
-joining through another fact via `match_id` (drill-across, not a direct FK)
+**Legend:**
+● foreign key on the fact, checked by a dbt `relationships` test and related in Power BI
+&nbsp;·&nbsp; ◐ date link in Power BI only (`dim_dates.date_day`), no dbt test
+&nbsp;·&nbsp; ○ the column is on the fact but not linked to the dimension yet
+&nbsp;·&nbsp; ↳ reachable only through `bridge_hero_role` (many-to-many)
 &nbsp;·&nbsp; — not applicable at this grain
 
-## Why some cells are ○ instead of ●
+Notes on specific cells:
 
-`fact_match_players` and `fact_match_gold_advantage` don't carry
-`game_mode_id`/`lobby_type_id`/`region_id`/`match_date_key` themselves —
-those live on `fact_matches`. To filter player performance or gold-advantage
-curves by region or game mode, the query joins up to `fact_matches` first via
-the shared `match_id` degenerate key, then across to the dimension. This is
-a deliberate design choice (avoids repeating match-level attributes on every
-player row and every minute-level gold-advantage row) but it does mean those
-are two-hop joins, not one-hop — worth knowing before writing a BI query
-that assumes a direct FK exists.
+- **fct_match → Side** is `winner_side_id`. On the other facts it's the side the row belongs to (`side_id`).
+- **Date** joins on `match_date` for `fct_match` and `fct_match_player`, and on `streak_start_date` for `fct_player_activity_streak`. `fct_match_side_performance` carries `match_date` but has no relationship to `dim_dates`.
+- **fct_match_player → Hero** is point-in-time: `hero_id` is the `dim_hero` version that was valid when the match started. Each hero's first version counts from the beginning, so matches played before the first snapshot run still resolve to a real hero.
+- **fct_match_player → Rank Bracket** is still the raw `source_rank_bracket_id` (1–8), not the hashed `dim_rank_bracket.rank_bracket_id`, so it can't be used as a foreign key yet.
+- **Item:** `dim_item` is built (SCD Type 2) but no fact uses it yet. Match-level item purchases aren't loaded.
+- Every foreign key falls back to the dimension's `'-1'` Unknown row instead of dropping the fact row. The exceptions are `side_id` and `winner_side_id`, which are derived and never unknown.
+
+## Why match-level keys are repeated on every fact
+
+`region_id`, `lobby_type_id`, `game_mode_id` and `match_date` belong to the
+match, but they are copied from `fct_match` onto `fct_match_player` and
+`fct_match_side_performance`. That way each fact relates to the conformed
+dimensions directly. Without the copies, filtering player stats by region
+would go dimension → `fct_match` → `fct_match_player`. That is a
+fact-to-fact path, which a Power BI model shouldn't rely on. The cost is a few
+repeated columns per row, which is small at this data volume.
+
+`match_id` is still on both child facts (tested against `fct_match`) for
+drill-across to match-level attributes that weren't copied, such as
+`duration_bucket` or the kill counts.
 
 ## Fan-out warning: Hero → Role
 
-`dim_role` is reachable from `fact_match_players` through `hero_id` →
-`bridge_hero_role` → `dim_role`, and that bridge is **one-to-many**: a
-single hero can have multiple roles (e.g. Anti-Mage is Carry, Escape, and
-Nuker simultaneously). Joining `fact_match_players` to `dim_role` through
-the bridge will fan out one player-match row into one row per role. That's
-correct and intentional for "performance of heroes classified as Carry"
-style questions, but it means `fact_match_players` should **never** be
-joined to `dim_role` when the query also needs an accurate row count or sum
-at the player-match grain — aggregate by role in its own query, separately
-from player-level metrics.
+`dim_role` is reachable from `fct_match_player` through `hero_id` →
+`bridge_hero_role` → `dim_role`, and that bridge is **one-to-many**: a hero
+can have several roles at once (e.g. Carry, Escape and Nuker). Joining
+`fct_match_player` to `dim_role` through the bridge turns one player-match
+row into one row per role. That is correct for questions like "performance
+of heroes classified as Carry". But don't join the two when a query also
+needs an accurate row count or sum at the player-match grain. Aggregate by
+role in its own query instead.
+
+The bridge only links each hero's **current** version. Because
+`fct_match_player.hero_id` is point-in-time, a match played on an older hero
+version isn't reached through the bridge when filtering by role.
 
 ## Grain reference
 
-| Table | Grain | One row represents |
-|---|---|---|
-| `fact_matches` | Match | One played match (after dedup — raw `matches` is append-only and can have duplicates per `match_id`; this fact resolves to the preferred version) |
-| `fact_match_players` | Player × Match | One player's performance in one match (10 per standard match) |
-| `fact_match_gold_advantage` | Match × Minute | Radiant's gold lead at one minute of one match |
-| `dim_game_mode`, `dim_lobby_type`, `dim_region`, `dim_rank_tier` | One row per business entity | Standard conformed dimension, SCD Type 1 |
-| `dim_team`, `dim_date` | One row per business entity (seeded / generated) | `dim_team`: Radiant or Dire (2 rows, seed). `dim_date`: one calendar day (generated spine) |
-| `bridge_hero_role` | Hero × Role | One hero-role classification (many-to-many resolved) |
+| Table | Grain | One row represents | Build |
+|---|---|---|---|
+| `fct_match` | Match | One played match. Raw `matches` is append-only and can hold the same match more than once; this fact keeps the latest load per `source_match_id` | Incremental (merge) |
+| `fct_match_player` | Player × Match | One player's performance in one match | Incremental (merge) |
+| `fct_match_side_performance` | Side × Match | One side's towers, barracks and kills in one match (Radiant and Dire rows unpivoted from `fct_match`) | Incremental (merge) |
+| `fct_player_activity_streak` | Player × Streak | One run of consecutive days a player played; `is_current` if it reaches the latest match date in the data | Full rebuild |
+| `dim_game_mode`, `dim_lobby_type`, `dim_region` | One row per business entity | Lookup from the OpenDota constants, SCD Type 1 | Table |
+| `dim_side` | One row per side | Radiant (1) or Dire (2), from a seed. `side_id` is kept un-hashed so facts can derive it | Table |
+| `dim_rank_bracket` | One row per rank bracket | Herald … Immortal, from a seed | Table |
+| `dim_player` | One row per known player | A player with a public `account_id`, with first/last seen dates and most-played hero; private profiles share the Unknown row | Table |
+| `dim_dates` | One calendar day | Generated date spine, 2026-01-01 to 2027-12-31 | Table |
+| `dim_role` | One row per role | Distinct role names from the hero-role snapshot | Table |
+| `dim_hero` | Hero × Version | One version of a hero (SCD Type 2) | Table, from snapshot |
+| `dim_item` | Item × Version | One version of an item (SCD Type 2) | Table, from snapshot |
+| `bridge_hero_role` | Hero × Role × Version | One hero-role assignment (many-to-many resolved), with `is_deleted` when a hero loses a role | Table, from snapshot |
 
-## SCD Type 2: `dim_hero` and `dim_item`
+## SCD Type 2: `dim_hero`, `dim_item` and `bridge_hero_role`
 
-Every other dimension here is SCD Type 1 — overwrite in place, no history.
-`dim_hero` and `dim_item` are the exception, because both represent things
-that genuinely change in the game itself over time: heroes get reworked
-(roles, primary attribute) and items get rebalanced (cost, stats) almost
-every patch. Keeping history means a match's stats stay tied to what the
-hero or item actually was when that match was played, not whatever it's
-since been changed to.
+Every other dimension is SCD Type 1: rebuilt in place, no history. Heroes,
+items and hero roles are the exception, because they change in the game
+itself: heroes get reworked and items get rebalanced almost every patch.
 
-| Table | Grain | What changes get versioned |
-|---|---|---|
-| `dim_hero` | One row per hero per version | Role classification and primary attribute/attack type |
-| `dim_item` | One row per item per version (not yet wired to a fact table) | Cost and stats |
+| Table | Built from snapshot | Tracked columns (`check_cols`) | Deletes |
+|---|---|---|---|
+| `dim_hero` | `scd_master_data_heroes` | `hero_name`, `primary_attribute`, `attack_type`, `leg_count` | Not tracked |
+| `dim_item` | `scd_master_data_items` | `item_name`, `item_cost` | `hard_deletes: new_record` (`is_deleted`) |
+| `bridge_hero_role` | `scd_master_data_heroes__roles` | `role_name` | `hard_deletes: new_record` (`is_deleted`) |
 
-### How `dim_hero`'s history is actually built
+Which version a fact uses:
 
-`stg_master_data__heroes` and `stg_master_data__heroes_roles` are
-materialized as `ephemeral` — neither one gets a real table or view in
-Snowflake, they're inlined as CTEs wherever they're referenced. Their only
-job is feeding two dbt snapshots, `scd_master_data_heroes` and
-`scd_master_data_heroes__roles`, which are what actually hold the history.
-`dim_item` will follow the same shape once it's built.
+- `fct_match_player.hero_id` → the hero version valid when the match started (point-in-time).
+- `dim_player.most_played_hero` and `bridge_hero_role.hero_id` → the current hero version, on purpose.
 
-Two things had to change from how the SCD Type 1 dimensions are built for
-this to work:
+### How the history is built
 
-- **The surrogate key can't be hashed from `_dlt_id` here.** Every other
-  staging model hashes its `staging_<table>_id` off `_dlt_id`, which is fine
-  for SCD1 because nothing needs that value to survive across runs. A
-  snapshot's `unique_key` is the opposite — it has to mean "the same real
-  hero" on every run, and `_dlt_id` gets reassigned on every reload
-  (`disposition="replace"` truncates and reinserts everything each sync).
-  So `stg_master_data__heroes.staging_hero_id` hashes off `id` instead, and
-  `stg_master_data__heroes_roles.staging_hero_role_id` hashes off
-  `(source_hero_id, role_name)` — the actual business key of "this hero" and
-  "this hero's role," which stays the same hash value every single run.
-- **The snapshot uses `strategy: check`, not `timestamp`.** `timestamp`
-  would compare `updated_at` against `dlt_load_id`'s load time — but that
-  timestamp changes on every sync regardless of whether the hero's data
-  actually changed, so it would record a "new version" on every single
-  `dbt snapshot` run, for every hero, forever. `check` compares the real
-  tracked columns (`hero_name`, `primary_attribute`, `attack_type`,
-  `leg_count` for heroes; `role_name` for roles) and only versions a row
-  when one of those genuinely changed.
+`stg_master_data__heroes`, `stg_master_data__heroes_roles` and
+`stg_master_data__items` are `ephemeral`. They get no table or view in
+Snowflake and are inlined as CTEs into the three snapshots, which hold the
+history.
 
-One more wrinkle specific to `heroes_roles`: a role's identity (the
-`unique_key`) is itself built from `role_name`, so `check_cols` can never
-actually catch "the same role changed" — any change to `role_name` produces
-a brand-new key instead. The real history event for this table is a hero
-gaining or losing a role entirely, which shows up as a new key appearing or
-an old one disappearing from the source. `hard_deletes: new_record` is set
-so that when a role disappears, it's recorded as its own explicit row
-instead of silently vanishing from the snapshot.
+Two things differ from how the SCD Type 1 dimensions are built:
+
+- **The snapshot key must stay the same across runs.** The master-data
+  tables are reloaded with `disposition="replace"`, so `_dlt_id` changes on
+  every sync and can't identify "the same hero". The hero and item snapshots
+  use the OpenDota id (`source_hero_id`, `source_item_id`) as `unique_key`.
+  The role snapshot uses `staging_hero_role_id`, hashed from
+  `(source_hero_id, role_name)`.
+- **The snapshots use `strategy: check`, not `timestamp`.** The load
+  timestamp changes on every sync whether or not the data changed, so
+  `timestamp` would create a new version of every row on every run. `check`
+  only versions a row when one of the tracked columns actually changes.
+
+One wrinkle for hero roles: the role's `unique_key` is built from
+`role_name`, so `check_cols` can never see "the same role changed". A
+changed name is a new key. The real history event is a hero gaining or
+losing a role, which shows up as a new key appearing or an old one
+disappearing. `hard_deletes: new_record` records a lost role as its own
+row instead of letting it vanish.

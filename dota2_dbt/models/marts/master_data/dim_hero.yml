@@ -26,7 +26,7 @@ models:
               config:
                 where: "hero_name != 'Unknown'"
       - name: staging_hero_id
-        description: Hashed from source_hero_id in staging — stable across runs, used as the snapshot's unique_key. Null only on the synthetic 'Unknown' row.
+        description: Hashed from source_hero_id in staging — stable across runs, carried through for lineage. The snapshot's unique_key is source_hero_id, not this column. Null only on the synthetic 'Unknown' row.
         data_tests:
           - not_null:
               config:
