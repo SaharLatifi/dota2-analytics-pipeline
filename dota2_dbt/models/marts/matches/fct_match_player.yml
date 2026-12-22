@@ -62,11 +62,15 @@ models:
           - not_null
       - name: hero_id
         description: >
-          FK to dim_hero — resolved via left join on source_hero_id to
-          dim_hero's current (dbt_valid_to is null) version. Rows with a null,
+          FK to dim_hero — point-in-time: resolved via left join on
+          source_hero_id to the hero version that was valid when the match
+          started (started_at >= dbt_valid_from and < dbt_valid_to, with a
+          null dbt_valid_to meaning still valid). Each hero's earliest version
+          is treated as valid from the beginning, so matches played before the
+          first snapshot run don't fall back to Unknown. Rows with a null,
           0 (no hero picked) or unmapped source_hero_id get '-1' (dim_hero's
-          'Unknown' member) instead of being dropped, as they were with the
-          previous inner join.
+          'Unknown' member) instead of being dropped. Existing rows only pick
+          up this logic after a full refresh (the model is incremental).
         data_tests:
           - not_null
           - relationships:

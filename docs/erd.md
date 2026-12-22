@@ -1,6 +1,6 @@
 # Mart Layer ERD
 
-Entity-relationship diagram of the mart layer, built from the dbt models and their `relationships` tests. Lines are joins that exist and are tested; column notes marked `NOTE:` show links that are broken or not built yet.
+Entity-relationship diagram of the mart layer, built from the dbt models and their `relationships` tests. Solid lines are joins covered by dbt `relationships` tests; dashed lines are date joins made only in the Power BI model. Column notes marked `NOTE:` show links that are broken or not built yet.
 
 ```mermaid
 erDiagram
@@ -71,8 +71,8 @@ erDiagram
     }
 
     dim_dates {
-        string date_id PK "NOTE: not joined to any fact yet"
-        date date_day "would join to match_date on the facts"
+        string date_id PK "not used by any fact; facts join on date_day"
+        date date_day "joined to fct_match, fct_match_player and fct_player_activity_streak in Power BI only"
         boolean is_weekend
         string business_season
     }
@@ -90,13 +90,13 @@ erDiagram
     fct_match {
         string match_id PK "hashed from source_match_id"
         int source_match_id
-        date match_date "NOTE: not joined to dim_dates yet"
+        date match_date "joined to dim_dates.date_day in Power BI only, no dbt test"
         int winner_side_id FK
         string lobby_type_id FK
         string game_mode_id FK
         string region_id FK
         boolean radiant_win
-        float duration_min
+        int duration_min
         boolean is_zero_duration
     }
 
@@ -104,13 +104,13 @@ erDiagram
         string match_player_id PK "hashed from match_id + player_slot"
         string match_id FK
         string player_id FK
-        string hero_id FK "current dim_hero version, not the version at match time"
+        string hero_id FK "dim_hero version valid at match start (first version counts from the beginning)"
         int side_id FK
         string lobby_type_id FK
         string game_mode_id FK
         string region_id FK
         int rank_bracket_id "NOTE: raw 1-8 value, not an FK. Type mismatch with dim_rank_bracket hashed key"
-        date match_date "NOTE: not joined to dim_dates yet"
+        date match_date "joined to dim_dates.date_day in Power BI only, no dbt test"
         boolean is_winner
         int kills
         int deaths
@@ -135,7 +135,7 @@ erDiagram
     fct_player_activity_streak {
         string player_activity_streak_id PK "hashed from player_id + streak_start_date"
         string player_id FK
-        date streak_start_date
+        date streak_start_date "joined to dim_dates.date_day in Power BI only, no dbt test"
         date streak_end_date
         int streak_length_days
         boolean is_current
@@ -167,4 +167,9 @@ erDiagram
     dim_hero ||--o{ fct_match_player : "hero_id"
     dim_hero ||--o{ bridge_hero_role : "hero_id"
     dim_role ||--o{ bridge_hero_role : "role_id"
+
+    %% ---------- Date joins made only in Power BI (dashed) ----------
+    dim_dates ||..o{ fct_match : "date_day = match_date (Power BI)"
+    dim_dates ||..o{ fct_match_player : "date_day = match_date (Power BI)"
+    dim_dates ||..o{ fct_player_activity_streak : "date_day = streak_start_date (Power BI)"
 ```

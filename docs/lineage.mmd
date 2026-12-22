@@ -1,0 +1,126 @@
+%% Generated from dota2_dbt/target/manifest.json — sources, seeds, snapshots and models.
+flowchart LR
+    subgraph sources["Sources"]
+        subgraph src_raw_master_data["raw_master_data"]
+            dota2_dbt__raw_master_data___dlt_loads["_dlt_loads"]:::source
+            dota2_dbt__raw_master_data__constants_game_mode["constants_game_mode"]:::source
+            dota2_dbt__raw_master_data__constants_items["constants_items"]:::source
+            dota2_dbt__raw_master_data__constants_lobby_type["constants_lobby_type"]:::source
+            dota2_dbt__raw_master_data__constants_region["constants_region"]:::source
+            dota2_dbt__raw_master_data__heroes["heroes"]:::source
+            dota2_dbt__raw_master_data__heroes__roles["heroes__roles"]:::source
+        end
+        subgraph src_raw_matches["raw_matches"]
+            dota2_dbt__raw_matches__matches["matches"]:::source
+            dota2_dbt__raw_matches__matches__players["matches__players"]:::source
+            dota2_dbt__raw_matches__matches__radiant_gold_adv["matches__radiant_gold_adv"]:::source
+        end
+        subgraph src_dbt_metadata["dbt_metadata (written by on-run-end hook)"]
+            dota2_dbt__dbt_metadata__dq_test_results["dq_test_results"]:::source
+        end
+    end
+    subgraph seeds["Seeds"]
+        dota2_dbt__seed_rank_tier["seed_rank_tier"]:::seed
+        dota2_dbt__seed_side["seed_side"]:::seed
+    end
+    subgraph staging["Staging · Silver"]
+        dota2_dbt__stg_master_data__game_mode["stg_master_data__game_mode"]:::model
+        dota2_dbt__stg_master_data__heroes["stg_master_data__heroes"]:::ephemeral
+        dota2_dbt__stg_master_data__heroes_roles["stg_master_data__heroes_roles"]:::ephemeral
+        dota2_dbt__stg_master_data__items["stg_master_data__items"]:::ephemeral
+        dota2_dbt__stg_master_data__lobby_type["stg_master_data__lobby_type"]:::model
+        dota2_dbt__stg_master_data__rank_bracket["stg_master_data__rank_bracket"]:::model
+        dota2_dbt__stg_master_data__region["stg_master_data__region"]:::model
+        dota2_dbt__stg_master_data__side["stg_master_data__side"]:::model
+        dota2_dbt__stg_matches__match_gold_advantage["stg_matches__match_gold_advantage"]:::model
+        dota2_dbt__stg_matches__match_players["stg_matches__match_players"]:::model
+        dota2_dbt__stg_matches__matches["stg_matches__matches"]:::model
+    end
+    subgraph snapshots["Snapshots · SCD2"]
+        dota2_dbt__scd_master_data_heroes["scd_master_data_heroes"]:::snapshot
+        dota2_dbt__scd_master_data_heroes__roles["scd_master_data_heroes__roles"]:::snapshot
+        dota2_dbt__scd_master_data_items["scd_master_data_items"]:::snapshot
+    end
+    subgraph marts["Marts · Gold"]
+        subgraph dims["Dimensions & bridge"]
+            dota2_dbt__bridge_hero_role["bridge_hero_role"]:::model
+            dota2_dbt__dim_dates["dim_dates"]:::model
+            dota2_dbt__dim_game_mode["dim_game_mode"]:::model
+            dota2_dbt__dim_hero["dim_hero"]:::model
+            dota2_dbt__dim_item["dim_item"]:::model
+            dota2_dbt__dim_lobby_type["dim_lobby_type"]:::model
+            dota2_dbt__dim_player["dim_player"]:::model
+            dota2_dbt__dim_rank_bracket["dim_rank_bracket"]:::model
+            dota2_dbt__dim_region["dim_region"]:::model
+            dota2_dbt__dim_role["dim_role"]:::model
+            dota2_dbt__dim_side["dim_side"]:::model
+        end
+        subgraph facts["Facts"]
+            dota2_dbt__fct_match["fct_match"]:::model
+            dota2_dbt__fct_match_player["fct_match_player"]:::model
+            dota2_dbt__fct_match_side_performance["fct_match_side_performance"]:::model
+            dota2_dbt__fct_player_activity_streak["fct_player_activity_streak"]:::model
+        end
+        subgraph dq["Data quality"]
+            dota2_dbt__dq_completeness["dq_completeness"]:::model
+            dota2_dbt__dq_daily_match_volume["dq_daily_match_volume"]:::model
+            dota2_dbt__dq_dbt_test_results_latest["dq_dbt_test_results_latest"]:::model
+            dota2_dbt__dq_duplicate_by_source["dq_duplicate_by_source"]:::model
+        end
+    end
+
+    dota2_dbt__dbt_metadata__dq_test_results --> dota2_dbt__dq_dbt_test_results_latest
+    dota2_dbt__dim_dates --> dota2_dbt__dq_daily_match_volume
+    dota2_dbt__dim_game_mode --> dota2_dbt__fct_match
+    dota2_dbt__dim_hero --> dota2_dbt__bridge_hero_role
+    dota2_dbt__dim_hero --> dota2_dbt__dim_player
+    dota2_dbt__dim_hero --> dota2_dbt__fct_match_player
+    dota2_dbt__dim_lobby_type --> dota2_dbt__fct_match
+    dota2_dbt__dim_player --> dota2_dbt__fct_match_player
+    dota2_dbt__dim_region --> dota2_dbt__fct_match
+    dota2_dbt__dim_role --> dota2_dbt__bridge_hero_role
+    dota2_dbt__fct_match --> dota2_dbt__dim_player
+    dota2_dbt__fct_match --> dota2_dbt__dq_daily_match_volume
+    dota2_dbt__fct_match --> dota2_dbt__fct_match_player
+    dota2_dbt__fct_match --> dota2_dbt__fct_match_side_performance
+    dota2_dbt__fct_match_player --> dota2_dbt__fct_player_activity_streak
+    dota2_dbt__raw_master_data__constants_game_mode --> dota2_dbt__stg_master_data__game_mode
+    dota2_dbt__raw_master_data__constants_items --> dota2_dbt__stg_master_data__items
+    dota2_dbt__raw_master_data__constants_lobby_type --> dota2_dbt__stg_master_data__lobby_type
+    dota2_dbt__raw_master_data__constants_region --> dota2_dbt__stg_master_data__region
+    dota2_dbt__raw_master_data__heroes --> dota2_dbt__stg_master_data__heroes
+    dota2_dbt__raw_master_data__heroes__roles --> dota2_dbt__stg_master_data__heroes_roles
+    dota2_dbt__raw_matches__matches --> dota2_dbt__dq_completeness
+    dota2_dbt__raw_matches__matches --> dota2_dbt__stg_matches__matches
+    dota2_dbt__raw_matches__matches__players --> dota2_dbt__dq_completeness
+    dota2_dbt__raw_matches__matches__players --> dota2_dbt__stg_matches__match_players
+    dota2_dbt__raw_matches__matches__players --> dota2_dbt__stg_matches__matches
+    dota2_dbt__raw_matches__matches__radiant_gold_adv --> dota2_dbt__stg_matches__match_gold_advantage
+    dota2_dbt__scd_master_data_heroes --> dota2_dbt__dim_hero
+    dota2_dbt__scd_master_data_heroes__roles --> dota2_dbt__bridge_hero_role
+    dota2_dbt__scd_master_data_heroes__roles --> dota2_dbt__dim_role
+    dota2_dbt__scd_master_data_items --> dota2_dbt__dim_item
+    dota2_dbt__seed_rank_tier --> dota2_dbt__stg_master_data__rank_bracket
+    dota2_dbt__seed_side --> dota2_dbt__stg_master_data__side
+    dota2_dbt__stg_master_data__game_mode --> dota2_dbt__dim_game_mode
+    dota2_dbt__stg_master_data__heroes --> dota2_dbt__scd_master_data_heroes
+    dota2_dbt__stg_master_data__heroes --> dota2_dbt__stg_master_data__heroes_roles
+    dota2_dbt__stg_master_data__heroes_roles --> dota2_dbt__scd_master_data_heroes__roles
+    dota2_dbt__stg_master_data__items --> dota2_dbt__scd_master_data_items
+    dota2_dbt__stg_master_data__lobby_type --> dota2_dbt__dim_lobby_type
+    dota2_dbt__stg_master_data__rank_bracket --> dota2_dbt__dim_rank_bracket
+    dota2_dbt__stg_master_data__region --> dota2_dbt__dim_region
+    dota2_dbt__stg_master_data__side --> dota2_dbt__dim_side
+    dota2_dbt__stg_matches__match_players --> dota2_dbt__dim_player
+    dota2_dbt__stg_matches__match_players --> dota2_dbt__dq_duplicate_by_source
+    dota2_dbt__stg_matches__match_players --> dota2_dbt__fct_match_player
+    dota2_dbt__stg_matches__matches --> dota2_dbt__dq_duplicate_by_source
+    dota2_dbt__stg_matches__matches --> dota2_dbt__fct_match
+    dota2_dbt__stg_matches__matches --> dota2_dbt__stg_matches__match_gold_advantage
+    dota2_dbt__stg_matches__matches --> dota2_dbt__stg_matches__match_players
+
+    classDef source fill:#d9f2e6,stroke:#2e8b57,color:#000
+    classDef seed fill:#e8e0f7,stroke:#6a4caf,color:#000
+    classDef snapshot fill:#fff3cd,stroke:#b8860b,color:#000
+    classDef ephemeral fill:#ffffff,stroke:#888,stroke-dasharray:4 3,color:#000
+    classDef model fill:#dbe9f8,stroke:#2f6db5,color:#000

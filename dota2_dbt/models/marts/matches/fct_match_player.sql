@@ -7,7 +7,21 @@
 ) }}
 
 
-with match_player as
+with hero_versions as
+(
+    select
+        hero_id,
+        source_hero_id,
+        dbt_valid_from,
+        dbt_valid_to,
+        -- the earliest version of each hero counts from the beginning, so matches
+        -- played before the first snapshot run still resolve to a real hero
+        row_number() over (partition by source_hero_id order by dbt_valid_from) = 1 as is_first_version
+    from {{ ref('dim_hero') }}
+    where source_hero_id is not null   -- skip the synthetic 'Unknown' row
+)
+
+, match_player as
 (
     select
         m.match_id,
@@ -52,7 +66,11 @@ with match_player as
         mp.dlt_load_id
     from {{ ref('stg_matches__match_players')}}   mp
         inner join  {{ ref('fct_match') }} m on m.staging_match_id = mp.staging_match_id
-        left join {{ ref('dim_hero') }} h on h.source_hero_id = mp.source_hero_id and h.dbt_valid_to is null
+        -- point-in-time: the hero version that was valid when the match started
+        left join hero_versions h
+            on h.source_hero_id = mp.source_hero_id
+            and (m.started_at >= h.dbt_valid_from or h.is_first_version)
+            and (m.started_at <  h.dbt_valid_to   or h.dbt_valid_to is null)
         
     {% if is_incremental() %}
         where mp.dlt_load_id > (select coalesce(max(dlt_load_id),0) from {{ this }})
