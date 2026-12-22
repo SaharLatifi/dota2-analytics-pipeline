@@ -105,7 +105,8 @@ without writing to Snowflake.
    per batch, recording whether it's been successfully loaded into
    `raw.matches` yet. `read_public_matches.py` queries `raw.public_matches`
    joined against this control table and returns the rows that are still
-   pending or previously failed, oldest batch first, capped per run.
+   pending or previously failed: never-tried rows first, then retries,
+   newest batch first, up to 200 per run. A row is retried at most 3 times.
 2. For each of those rows, fetch `/matches/{match_id}` and load the result
    into `raw.matches`.
 3. Mark the row `success` or `failed` back in the control table, so one
@@ -118,7 +119,7 @@ two dozen more (teamfights, objectives, picks/bans, per-player logs for
 gold/XP/purchases/wards/kills over time, etc.). Ingestion loads all of
 them as-is, unfiltered, per the raw-immutability principle above — which
 table gets carried into staging is a separate, later decision documented
-in the [STTM](./sttm_raw_to_staging.md#9-match-detail-child-tables--scope-decision).
+in the [STTM](./sttm_raw_to_staging.xlsx).
 
 **The non-obvious design choice:** progress is tracked by dlt's row-level
 `_dlt_id`, not by `match_id`. Since `raw.public_matches` is append-only, the
@@ -131,4 +132,5 @@ because "that `match_id` was already done."
 ## Status
 
 Ingestion for heroes, constants, public matches, and match detail is built
-and running. Orchestration (Airflow) is planned next.
+and working. Runs are started manually; orchestration (Airflow) is not in
+this version.
