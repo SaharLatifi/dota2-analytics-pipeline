@@ -4,7 +4,7 @@ An end-to-end analytics project on Dota 2 match data. Matches and heroes are pul
 
 **Stack:** Python · dlt · Snowflake · dbt Fusion · Power BI · Airflow (planned)
 
-**[View the live dashboard](https://app.fabric.microsoft.com/view?r=eyJrIjoiNWM3YTk0OTItZmIwNC00YTY3LTk3NDctZTQzZDUxNWFhYjI4IiwidCI6IjM2Zjk5MzhhLTBiZjQtNGQ4OC1hNTYwLTJiMDdiYThmMGMzNCJ9&pageName=f93a031bd6a88a294261)**
+**[View the live dashboard](https://app.fabric.microsoft.com/view?r=eyJrIjoiNWM3YTk0OTItZmIwNC00YTY3LTk3NDctZTQzZDUxNWFhYjI4IiwidCI6IjM2Zjk5MzhhLTBiZjQtNGQ4OC1hNTYwLTJiMDdiYThmMGMzNCJ9&pageName=f93a031bd6a88a294261)** · **[View the dbt docs](https://saharlatifi.github.io/dota2-analytics-pipeline/)**
 
 ## 📑 Contents
 
@@ -162,7 +162,7 @@ The source-to-target mappings for each step are in `docs/`:
 
 ![dbt lineage graph](docs/dbt-lineage.png)
 
-Sources (SRC) flow through staging models and snapshots (SNP) into the marts and data quality models. Unit tests show as TST. The full dbt docs will be published to GitHub Pages and linked here.
+Sources (SRC) flow through staging models and snapshots (SNP) into the marts and data quality models. Unit tests show as TST. The full, interactive lineage is in the [dbt docs](https://saharlatifi.github.io/dota2-analytics-pipeline/).
 
 ## ✅ Data Quality
 
@@ -262,7 +262,7 @@ The dashboard answers aggregate questions about matches, heroes and the players 
 | Singular tests | `tests/singular/assert_ten_players_per_match.sql` (`severity: warn`) |
 | Unit tests | `fct_match.yml` (zero-duration flag, duration buckets), `fct_player_activity_streak.yml` (4 streak cases) |
 | Stored test failures | `+store_failures: true` for all tests, failing rows saved to the `test_failures` schema |
-| Documentation | Model and column descriptions in each model's `.yml` |
+| Documentation | Model and column descriptions in each model's `.yml`, published as [dbt docs](https://saharlatifi.github.io/dota2-analytics-pipeline/) on GitHub Pages |
 
 ## 🧭 Design Decisions and Trade-offs
 
