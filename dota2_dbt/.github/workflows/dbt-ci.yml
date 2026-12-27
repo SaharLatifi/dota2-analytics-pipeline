@@ -1,0 +1,17 @@
+name: dbt count
+
+on:
+  pull_request:
+    branches:
+      -main
+
+jobs:
+  dbt-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7
+      
+      - name: List files in the repository
+        run: ls dota2_dbt
+
