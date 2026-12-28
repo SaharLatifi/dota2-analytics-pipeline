@@ -1,0 +1,9 @@
+[sqlfluff]
+dialect = snowflake
+templater = jinja
+exclude_rules = layout, AL01, JJ01, RF02, ST01, ST02, ST06, ST09
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = macros
+library_path = sqlfluff_libs
