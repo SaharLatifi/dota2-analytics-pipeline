@@ -283,10 +283,6 @@ The main choices I made in this project, why I made them, and what they cost.
 | <a id="dd-11"></a>11 | The dashboard uses WAU instead of MAU. Stickiness is the latest day's DAU divided by WAU over the last 7 days. WAU stays blank until there are 7 full days of data. | The data covers less than a month (Nov 20 – Dec 13), so a 30-day MAU would never have a full month. Using metrics the data can support keeps the numbers honest. | A 7-day window is short, so stickiness can swing a lot from one day to the next. |
 
 
-## 🚧 Status
-
-- **Done:** ingestion (Python + dlt) with sampled incremental loading and a control table; dbt model (staging, snapshots, incremental facts); safe re-runs (dedupe in dbt, see [Design Decision 3](#dd-3)); generic, singular and unit tests; data quality models and test-result logging; Power BI dashboard (4 pages); Snowflake backup and restore
-- **Not in this version:** Airflow orchestration, CI with GitHub Actions
 
 The project ran on a Snowflake trial account, so the data stops at Dec 13, 2026. The raw data is backed up (see below).
 
@@ -333,7 +329,7 @@ dota2_dbt:
       account: "{{ env_var('DESTINATION__SNOWFLAKE__CREDENTIALS__HOST') }}"
       user: "{{ env_var('DESTINATION__SNOWFLAKE__CREDENTIALS__USERNAME') }}"
       password: "{{ env_var('DESTINATION__SNOWFLAKE__CREDENTIALS__PASSWORD') }}"
-      role: ACCOUNTADMIN
+      role: DOTA2_ROLE
       warehouse: COMPUTE_WH
       database: DOTA2_STAGING
       schema: STAGING
