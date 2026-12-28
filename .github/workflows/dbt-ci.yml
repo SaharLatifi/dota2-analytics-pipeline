@@ -1,0 +1,40 @@
+name: dbt CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  dbt-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7
+      
+      - name: List files in the repository
+        run: ls dota2_dbt
+
+
+  sqlfluff:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dota2_dbt
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install SQLFluff
+        run: pip install sqlfluff==4.6.1
+
+      - name: Lint SQL models
+        run: sqlfluff lint models
