@@ -12,7 +12,7 @@
 with source_matches as
 (
     select 
-        row_number() over(partition by source_match_id order by dlt_load_id desc) as row_num,
+        row_number() over(partition by source_match_id order by dlt_load_id desc) as row_num,,
         staging_match_id ,
         source_match_id,
         match_date,
